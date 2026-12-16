@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The contract in schema/ is valid OpenAPI 3.1 and the generated code is what it generates.
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install openapi-spec-validator==0.7.2
+      - run: python3 scripts/validate.py
+      - run: scripts/generate.sh
+      - name: The generated client is current
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then git status --short; git diff | head -100; echo "::error::run scripts/generate.sh and commit the result"; exit 1; fi
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: DeLaGuardo/setup-clojure@13.8.0
+        with:
+          cli: latest
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.gitlibs
+          key: lint-${{ hashFiles('deps.edn') }}
+      - run: clojure -M:lint
+
+  test:
+    name: test (JDK ${{ matrix.java }}, Clojure ${{ matrix.clojure }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { java: '11', clojure: '1.11', aliases: ':test' }
+          - { java: '17', clojure: '1.11', aliases: ':test' }
+          - { java: '21', clojure: '1.11', aliases: ':test' }
+          - { java: '25', clojure: '1.11', aliases: ':test' }
+          - { java: '21', clojure: '1.12', aliases: ':clojure-1.12:test' }
+          - { java: '25', clojure: '1.12', aliases: ':clojure-1.12:test' }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: DeLaGuardo/setup-clojure@13.8.0
+        with:
+          cli: latest
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.gitlibs
+          key: test-${{ matrix.clojure }}-${{ hashFiles('deps.edn') }}
+      - run: clojure -M${{ matrix.aliases }}
+
+  # The jar and its pom as Clojars gets them, and the example run against the jar.
+  jar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: DeLaGuardo/setup-clojure@13.8.0
+        with:
+          cli: latest
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.gitlibs
+          key: jar-${{ hashFiles('deps.edn') }}
+      - run: clojure -T:build jar
+      - name: The jar holds the sources, the licenses and the pom
+        run: |
+          version=$(cat VERSION)
+          jar=target/exponentialcms-client-clojure-$version.jar
+          unzip -l "$jar"
+          for f in exponentialcms/core.clj exponentialcms/api.clj exponentialcms/contract.clj \
+                   META-INF/maven/earth.exponential/exponentialcms-client-clojure/pom.xml \
+                   META-INF/exponentialcms-client-clojure/LICENSE-MIT; do
+            unzip -l "$jar" | grep -q " $f\$" || { echo "::error::$f is not in the jar"; exit 1; }
+          done
+          grep -q "<version>$version</version>" "target/exponentialcms-client-clojure-$version.pom"
+      - name: The example compiles against the jar alone
+        run: |
+          cp=$(clojure -Spath -Sdeps '{:paths []}')
+          java -cp "target/exponentialcms-client-clojure-$(cat VERSION).jar:$cp" clojure.main -e \
+            "(require 'exponentialcms.api 'exponentialcms.core) (load-file \"examples/children.clj\") (println \"PASS\")"
+
+  reuse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: fsfe/reuse-action@v5

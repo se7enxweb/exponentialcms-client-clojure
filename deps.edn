@@ -1,0 +1,18 @@
+{:paths ["src"]
+ :deps {org.clojure/clojure {:mvn/version "1.11.4"}
+        hato/hato {:mvn/version "1.0.0"}
+        metosin/jsonista {:mvn/version "1.0.2"}}
+ :aliases
+ {;; clojure -M:test (kaocha)
+  :test {:extra-paths ["test"]
+         :extra-deps {lambdaisland/kaocha {:mvn/version "1.91.1392"}}
+         :main-opts ["-m" "kaocha.runner"]}
+  ;; clojure -M:clojure-1.12:test: the tests on Clojure 1.12
+  :clojure-1.12 {:override-deps {org.clojure/clojure {:mvn/version "1.12.8"}}}
+  ;; clojure -T:build jar | install | deploy
+  :build {:deps {io.github.clojure/tools.build {:git/tag "v0.10.14" :git/sha "1176afd"}
+                 slipset/deps-deploy {:mvn/version "0.2.5"}}
+          :ns-default build}
+  ;; clojure -M:lint
+  :lint {:replace-deps {clj-kondo/clj-kondo {:mvn/version "2026.12.07"}}
+         :main-opts ["-m" "clj-kondo.main" "--lint" "src" "test" "build.clj" "--fail-level" "warning"]}}}

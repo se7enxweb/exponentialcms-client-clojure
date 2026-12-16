@@ -1,0 +1,106 @@
+name: Release
+
+# A tag v<version> on main whose version is the one in VERSION becomes a GitHub release with the jar, its pom and
+# SHA256SUMS attached and, once the owner has set the repository secrets CLOJARS_USERNAME and CLOJARS_DEPLOY_TOKEN
+# (OWNER-CHECKLIST.md), the library earth.exponential/exponentialcms-client-clojure on Clojars. A published version is never
+# changed or replaced; the next fix is the next version (the last position counts on: 0.0.9, 0.0.10).
+
+on:
+  push:
+    tags: ['v*']
+  # A tag whose push started no run, or Clojars after the secrets were set: run it by hand
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The existing tag v<version> to release'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  github:
+    name: GitHub release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - name: The tag being released
+        run: |
+          echo "TAG=${{ github.event.inputs.tag || github.ref_name }}" >> "$GITHUB_ENV"
+          echo "VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
+      - name: The tag is on main and is the version of VERSION
+        run: |
+          if [ "$TAG" != "v$VERSION" ]; then echo "::error::the tag $TAG is not v$VERSION"; exit 1; fi
+          git fetch --quiet origin main
+          git merge-base --is-ancestor "$(git rev-parse HEAD)" origin/main || { echo "::error::the tag is not on main"; exit 1; }
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: DeLaGuardo/setup-clojure@13.8.0
+        with:
+          cli: latest
+      - run: clojure -M:test
+      - name: Build the jar
+        run: |
+          clojure -T:build jar
+          mkdir -p dist
+          cp "target/exponentialcms-client-clojure-$VERSION.jar" "target/exponentialcms-client-clojure-$VERSION.pom" dist/
+          (cd dist && sha256sum * > SHA256SUMS)
+      - name: GitHub release with the jar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "the release $TAG exists; it is never changed"; exit 0; fi
+          notes=$(awk "/^## $VERSION\$/{f=1;next} /^## /{f=0} f" CHANGELOG.md)
+          gh release create "$TAG" --title "$TAG" --notes "$notes" dist/*
+
+  clojars:
+    name: Clojars
+    needs: github
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - name: Deploy only with the token, and never a version that is on Clojars already
+        env:
+          CLOJARS_USERNAME: ${{ secrets.CLOJARS_USERNAME }}
+          CLOJARS_DEPLOY_TOKEN: ${{ secrets.CLOJARS_DEPLOY_TOKEN }}
+        run: |
+          version=$(cat VERSION)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          if [ -z "$CLOJARS_USERNAME" ] || [ -z "$CLOJARS_DEPLOY_TOKEN" ]; then
+            echo "::notice::CLOJARS_USERNAME and CLOJARS_DEPLOY_TOKEN are not set: Clojars is skipped (OWNER-CHECKLIST.md)"
+            echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
+          fi
+          if curl -fsS -o /dev/null "https://repo.clojars.org/earth/exponential/exponentialcms-client-clojure/$version/exponentialcms-client-clojure-$version.pom"; then
+            echo "earth.exponential/exponentialcms-client-clojure $version is on Clojars already"; echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+      - if: env.SKIP != '1'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - if: env.SKIP != '1'
+        uses: DeLaGuardo/setup-clojure@13.8.0
+        with:
+          cli: latest
+      - if: env.SKIP != '1'
+        env:
+          CLOJARS_USERNAME: ${{ secrets.CLOJARS_USERNAME }}
+          CLOJARS_PASSWORD: ${{ secrets.CLOJARS_DEPLOY_TOKEN }}
+        run: clojure -T:build deploy
+      - if: env.SKIP != '1'
+        run: |
+          for _ in $(seq 1 30); do curl -fsS -o /dev/null "https://repo.clojars.org/earth/exponential/exponentialcms-client-clojure/$VERSION/exponentialcms-client-clojure-$VERSION.pom" && break; sleep 10; done
+          curl -fsS -o /dev/null "https://repo.clojars.org/earth/exponential/exponentialcms-client-clojure/$VERSION/exponentialcms-client-clojure-$VERSION.pom" && echo "PASS earth.exponential/exponentialcms-client-clojure $VERSION on Clojars"

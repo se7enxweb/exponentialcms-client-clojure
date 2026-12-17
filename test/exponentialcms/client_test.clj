@@ -92,10 +92,38 @@
 
 (deftest required-query-parameters-and-encoding
   (let [[client sent] (stub (ok (fixture "content")))]
-    (api/resolve-path client "/news/hello world")
+    (exp/resolve-alias client "/news/hello world")
     (api/get-content-by-remote-id client "a/b c")
-    (is (= (str base "/resolve?path=%2Fnews%2Fhello%20world") (:url (first @sent))))
+    (is (= (str base "/resolve?urlAlias=%2Fnews%2Fhello%20world&path=%2Fnews%2Fhello%20world") (:url (first @sent))))
     (is (= (str base "/content/remote/a%2Fb%20c") (:url (second @sent))))))
+
+(deftest a-write-sends-its-method-and-the-json-body
+  (let [[client sent] (stub (ok "{\"status\":\"DONE\",\"contentId\":57,\"nodeId\":59,\"version\":null}"))
+        moved (api/editorial-location-move client 59 {:new-parent-node-id 2})
+        request (first @sent)]
+    (is (= :post (:method request)))
+    (is (= (str base "/editorial/locations/59/move") (:url request)))
+    (is (= "application/json" (get-in request [:headers "content-type"])))
+    (is (= "{\"newParentNodeId\":2}" (:body request)))
+    (is (= 59 (:node-id moved)))
+    (is (= "DONE" (:status moved)))))
+
+(deftest a-request-without-a-body-sends-none
+  (let [[client sent] (stub (ok "{\"items\":[]}"))]
+    (api/access-check client ["content/read" "content/edit"])
+    (is (= (str base "/access/check?functions=content%2Fread%2Ccontent%2Fedit") (:url (first @sent))))
+    (is (not (contains? (first @sent) :body)))
+    (is (nil? (get-in (first @sent) [:headers "content-type"])))
+    (is (= :invalid-argument (exp/error-kind (thrown #(api/editorial-location-move client 59 nil)))))))
+
+(deftest a-refused-write-is-a-problem
+  (let [problem "{\"type\":\"about:blank\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"No\",\"code\":\"forbidden\",\"requestId\":\"r-3\"}"
+        [client] (stub {:status 403 :headers {"content-type" "application/problem+json"} :body problem})
+        e (thrown #(api/editorial-location-move client 59 {:new-parent-node-id 2}))]
+    (is (= :api (exp/error-kind e)))
+    (is (= "forbidden" (get-in (ex-data e) [:problem :code])))
+    (is (= "r-3" (get-in (ex-data e) [:problem :request-id])))
+    (is (= 403 (:status (ex-data e))))))
 
 (deftest if-none-match-and-304
   (let [[client sent] (stub {:status 304 :headers {"etag" "\"abc\""} :body ""})

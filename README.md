@@ -61,15 +61,15 @@ Clojure 1.11 or later on JDK 11 or later. CI tests Clojure 1.11 and 1.12 on JDK 
   ...). Enum parameters take keywords (`:sort :class-identifier`) or the value as the API writes it
   (`"CLASS_IDENTIFIER"`); a comma separated parameter takes a collection of strings too (`:class ["article" "folder"]`).
 - The same as data: `(exp/invoke client :get-content {:content-id 57 :lang "eng-GB"})`.
+  `exponentialcms.contract/operations` has every operation (method, path, parameters, the type it answers) and
+  `exponentialcms.contract/schemas` every schema; `(exp/request-for client :get-content {:content-id 57})` is the
+  request without sending it.
 - GET, POST, PUT, PATCH and DELETE: a JSON request body is a map with the kebab-case keywords of its schema, after
   the required parameters (`:body` of the options when it is optional), sent as `application/json` with the names of
   the contract: `(api/editorial-location-move client 59 {:new-parent-node-id 2})`. A list parameter is a vector,
   sent comma separated: `(api/access-check client ["content/read" "content/edit"])`.
 - `(exp/resolve-alias client "/About-us")` sends the address as `urlAlias` and as the deprecated `path`: current
   kernels take `urlAlias`, older ones require `path`.
-  `exponentialcms.contract/operations` has every operation (method, path, parameters, the type it answers) and
-  `exponentialcms.contract/schemas` every schema; `(exp/request-for client :get-content {:content-id 57})` is the
-  request without sending it.
 - An answer is data: the properties the contract names become kebab-case keywords (`remoteId` is `:remote-id`), every
   other key stays the string the API sent: the attribute identifiers of `:fields` (`(get-in content [:fields
   "title"])`) and properties a newer installation adds. Enum values and dates stay the strings of the API;

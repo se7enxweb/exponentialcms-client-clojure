@@ -7,10 +7,43 @@
   (exponentialcms.core/error)."
   (:require [exponentialcms.core :as core]))
 
+(defn access-capabilities
+  "What the requester may do with each node: read, edit, remove, hide, move, locations, create (which classes), translate (which languages).
+
+  GET /access/capabilities (accessCapabilities); answers AccessCapabilities.
+
+  Required:
+    node-ids (vector of integer)
+
+  Options:
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client node-ids]
+   (access-capabilities client node-ids {}))
+  ([client node-ids opts]
+   (core/invoke client :access-capabilities (merge opts {:node-ids node-ids}))))
+
+(defn access-check
+  "Whether the requester holds module functions (content/create, shop/buy ...): yes, limited or no.
+
+  GET /access/check (accessCheck); answers AccessChecks.
+
+  Required:
+    functions (vector of string) module/function pairs.
+
+  Options:
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client functions]
+   (access-check client functions {}))
+  ([client functions opts]
+   (core/invoke client :access-check (merge opts {:functions functions}))))
+
 (defn list-classes
   "The content classes of the API and their fields.
 
-  GET /classes (listClasses); answers ContentClassList."
+  GET /classes (listClasses); answers ContentClassList.
+
+  Options:
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
   ([client]
    (list-classes client {}))
   ([client opts]
@@ -22,7 +55,10 @@
   GET /classes/{identifier} (getClass); answers ContentClass.
 
   Required:
-    identifier (string) The class identifier."
+    identifier (string) The class identifier.
+
+  Options:
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
   ([client identifier]
    (get-class client identifier {}))
   ([client identifier opts]
@@ -62,6 +98,431 @@
   ([client content-id opts]
    (core/invoke client :get-content (merge opts {:content-id content-id}))))
 
+(defn editorial-approval-approve
+  "Approves a waiting approval as one of its approvers; the approval workflow then publishes the version (workflow cronjob).
+
+  POST /editorial/approvals/{itemId}/approve (editorialApprovalApprove); answers EditorialInboxItem.
+
+  Required:
+    item-id (integer)
+
+  Options:
+    :body (object, the JSON request body)"
+  ([client item-id]
+   (editorial-approval-approve client item-id {}))
+  ([client item-id opts]
+   (core/invoke client :editorial-approval-approve (merge opts {:item-id item-id}))))
+
+(defn editorial-approval-comment
+  "Adds a comment to a collaboration item the requester takes part in, while it is open or waiting (as the approval page).
+
+  POST /editorial/approvals/{itemId}/comments (editorialApprovalComment); answers EditorialInboxItem.
+
+  Required:
+    item-id (integer)
+    body (object, the JSON request body)"
+  ([client item-id body]
+   (editorial-approval-comment client item-id body {}))
+  ([client item-id body opts]
+   (core/invoke client :editorial-approval-comment (merge opts {:item-id item-id :body body}))))
+
+(defn editorial-approval-reject
+  "Rejects a waiting approval as one of its approvers.
+
+  POST /editorial/approvals/{itemId}/reject (editorialApprovalReject); answers EditorialInboxItem.
+
+  Required:
+    item-id (integer)
+
+  Options:
+    :body (object, the JSON request body)"
+  ([client item-id]
+   (editorial-approval-reject client item-id {}))
+  ([client item-id opts]
+   (core/invoke client :editorial-approval-reject (merge opts {:item-id item-id}))))
+
+(defn editorial-capabilities
+  "What a client needs to know before it edits: settings, upload limit, languages.
+
+  GET /editorial/capabilities (editorialCapabilities); answers EditorialCapabilities.
+
+  Options:
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client]
+   (editorial-capabilities client {}))
+  ([client opts]
+   (core/invoke client :editorial-capabilities opts)))
+
+(defn editorial-content-create
+  "Creates content below a location (GraphQL createContent), a draft unless publish is true.
+
+  POST /editorial/content (editorialContentCreate); answers EditorialContentResult.
+
+  Required:
+    body (object, the JSON request body)"
+  ([client body]
+   (editorial-content-create client body {}))
+  ([client body opts]
+   (core/invoke client :editorial-content-create (merge opts {:body body}))))
+
+(defn editorial-inbox
+  "The collaboration inbox of the requester: approvals and other items, newest first.
+
+  GET /editorial/inbox (editorialInbox); answers EditorialInbox.
+
+  Options:
+    :status (one of all, waiting, approved, denied, open, closed)
+    :role (one of all, approver, author)
+    :type (string) A collaboration type (ezapprove ...).
+    :limit (integer)
+    :offset (integer)
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client]
+   (editorial-inbox client {}))
+  ([client opts]
+   (core/invoke client :editorial-inbox opts)))
+
+(defn editorial-location-remove
+  "Removes a location, to the trash by default (GraphQL deleteContent).
+
+  DELETE /editorial/locations/{nodeId} (editorialLocationRemove); answers EditorialContentResult.
+
+  Required:
+    node-id (integer)
+
+  Options:
+    :body (object, the JSON request body)"
+  ([client node-id]
+   (editorial-location-remove client node-id {}))
+  ([client node-id opts]
+   (core/invoke client :editorial-location-remove (merge opts {:node-id node-id}))))
+
+(defn editorial-location-hide
+  "Hides a location and what is below it (GraphQL hideContent).
+
+  POST /editorial/locations/{nodeId}/hide (editorialLocationHide); answers EditorialContentResult.
+
+  Required:
+    node-id (integer)"
+  ([client node-id]
+   (editorial-location-hide client node-id {}))
+  ([client node-id opts]
+   (core/invoke client :editorial-location-hide (merge opts {:node-id node-id}))))
+
+(defn editorial-location-move
+  "Moves a location below another (GraphQL moveContent).
+
+  POST /editorial/locations/{nodeId}/move (editorialLocationMove); answers EditorialContentResult.
+
+  Required:
+    node-id (integer)
+    body (object, the JSON request body)"
+  ([client node-id body]
+   (editorial-location-move client node-id body {}))
+  ([client node-id body opts]
+   (core/invoke client :editorial-location-move (merge opts {:node-id node-id :body body}))))
+
+(defn editorial-location-reveal
+  "Reveals a hidden location (GraphQL revealContent).
+
+  POST /editorial/locations/{nodeId}/reveal (editorialLocationReveal); answers EditorialContentResult.
+
+  Required:
+    node-id (integer)"
+  ([client node-id]
+   (editorial-location-reveal client node-id {}))
+  ([client node-id opts]
+   (core/invoke client :editorial-location-reveal (merge opts {:node-id node-id}))))
+
+(defn editorial-my-drafts
+  "The drafts of the requester, newest first (content/draft).
+
+  GET /editorial/my-drafts (editorialMyDrafts); answers EditorialMyDraftPage.
+
+  Options:
+    :limit (integer)
+    :offset (integer)
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client]
+   (editorial-my-drafts client {}))
+  ([client opts]
+   (core/invoke client :editorial-my-drafts opts)))
+
+(defn editorial-diff
+  "The field-wise difference of two versions of an object.
+
+  GET /editorial/objects/{objectId}/diff (editorialDiff); answers EditorialDiff.
+
+  Required:
+    object-id (integer)
+    from (integer)
+
+  Options:
+    :to (integer) Default: the current version.
+    :language (string) Default: the object's main language.
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client object-id from]
+   (editorial-diff client object-id from {}))
+  ([client object-id from opts]
+   (core/invoke client :editorial-diff (merge opts {:object-id object-id :from from}))))
+
+(defn editorial-drafts-create
+  "Creates a draft of an object, from the current or a given version, in a language.
+
+  POST /editorial/objects/{objectId}/drafts (editorialDraftsCreate); answers EditorialVersion.
+
+  Required:
+    object-id (integer)
+
+  Options:
+    :body (object, the JSON request body)"
+  ([client object-id]
+   (editorial-drafts-create client object-id {}))
+  ([client object-id opts]
+   (core/invoke client :editorial-drafts-create (merge opts {:object-id object-id}))))
+
+(defn editorial-editing
+  "Who is editing an object: its drafts changed in the last hour, by version, language and author id.
+
+  GET /editorial/objects/{objectId}/editing (editorialEditing); answers EditorialEditing.
+
+  Required:
+    object-id (integer)
+
+  Options:
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client object-id]
+   (editorial-editing client object-id {}))
+  ([client object-id opts]
+   (core/invoke client :editorial-editing (merge opts {:object-id object-id}))))
+
+(defn editorial-location-add
+  "Places content at one more location (GraphQL addLocation).
+
+  POST /editorial/objects/{objectId}/locations (editorialLocationAdd); answers EditorialContentResult.
+
+  Required:
+    object-id (integer)
+    body (object, the JSON request body)"
+  ([client object-id body]
+   (editorial-location-add client object-id body {}))
+  ([client object-id body opts]
+   (core/invoke client :editorial-location-add (merge opts {:object-id object-id :body body}))))
+
+(defn editorial-lock-acquire
+  "Takes the edit lock of an object in a language, or extends one's own; 409 locked while another user holds it.
+
+  POST /editorial/objects/{objectId}/lock (editorialLockAcquire); answers EditorialLock.
+
+  Required:
+    object-id (integer)
+
+  Options:
+    :body (object, the JSON request body)"
+  ([client object-id]
+   (editorial-lock-acquire client object-id {}))
+  ([client object-id opts]
+   (core/invoke client :editorial-lock-acquire (merge opts {:object-id object-id}))))
+
+(defn editorial-lock-get
+  "Who holds an object in a language for editing, since when and until when.
+
+  GET /editorial/objects/{objectId}/lock (editorialLockGet); answers EditorialLock.
+
+  Required:
+    object-id (integer)
+
+  Options:
+    :language (string) Default: the object's main language.
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client object-id]
+   (editorial-lock-get client object-id {}))
+  ([client object-id opts]
+   (core/invoke client :editorial-lock-get (merge opts {:object-id object-id}))))
+
+(defn editorial-lock-force-release
+  "Breaks the edit lock of another user (content/unlock); the break is audited and its holder told at the next store.
+
+  POST /editorial/objects/{objectId}/lock/force-release (editorialLockForceRelease); answers EditorialLock.
+
+  Required:
+    object-id (integer)
+
+  Options:
+    :body (object, the JSON request body)"
+  ([client object-id]
+   (editorial-lock-force-release client object-id {}))
+  ([client object-id opts]
+   (core/invoke client :editorial-lock-force-release (merge opts {:object-id object-id}))))
+
+(defn editorial-lock-release
+  "Gives back one's own edit lock of an object in a language.
+
+  POST /editorial/objects/{objectId}/lock/release (editorialLockRelease); answers EditorialLock.
+
+  Required:
+    object-id (integer)
+
+  Options:
+    :body (object, the JSON request body)"
+  ([client object-id]
+   (editorial-lock-release client object-id {}))
+  ([client object-id opts]
+   (core/invoke client :editorial-lock-release (merge opts {:object-id object-id}))))
+
+(defn editorial-schedule
+  "When an object is to be published and taken down, and whether its class can be scheduled.
+
+  GET /editorial/objects/{objectId}/schedule (editorialSchedule); answers EditorialSchedule.
+
+  Required:
+    object-id (integer)
+
+  Options:
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client object-id]
+   (editorial-schedule client object-id {}))
+  ([client object-id opts]
+   (core/invoke client :editorial-schedule (merge opts {:object-id object-id}))))
+
+(defn editorial-translation-add
+  "Adds a translation copied from the main language, with these fields (GraphQL translateContent).
+
+  POST /editorial/objects/{objectId}/translations/{language} (editorialTranslationAdd); answers EditorialContentResult.
+
+  Required:
+    object-id (integer)
+    language (string)
+
+  Options:
+    :body (object, the JSON request body)"
+  ([client object-id language]
+   (editorial-translation-add client object-id language {}))
+  ([client object-id language opts]
+   (core/invoke client :editorial-translation-add (merge opts {:object-id object-id :language language}))))
+
+(defn editorial-translation-remove
+  "Removes a translation (content/removetranslation); never the main or the last language.
+
+  DELETE /editorial/objects/{objectId}/translations/{language} (editorialTranslationRemove); answers EditorialContentResult.
+
+  Required:
+    object-id (integer)
+    language (string)"
+  ([client object-id language]
+   (editorial-translation-remove client object-id language {}))
+  ([client object-id language opts]
+   (core/invoke client :editorial-translation-remove (merge opts {:object-id object-id :language language}))))
+
+(defn editorial-versions
+  "The versions of an object the requester may read, newest first.
+
+  GET /editorial/objects/{objectId}/versions (editorialVersions); answers EditorialVersionPage.
+
+  Required:
+    object-id (integer)
+
+  Options:
+    :status (one of all, draft, published, pending, archived, rejected, internal_draft)
+    :limit (integer)
+    :offset (integer)
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client object-id]
+   (editorial-versions client object-id {}))
+  ([client object-id opts]
+   (core/invoke client :editorial-versions (merge opts {:object-id object-id}))))
+
+(defn editorial-version
+  "One version of an object.
+
+  GET /editorial/objects/{objectId}/versions/{version} (editorialVersion); answers EditorialVersion.
+
+  Required:
+    object-id (integer)
+    version (integer)
+
+  Options:
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client object-id version]
+   (editorial-version client object-id version {}))
+  ([client object-id version opts]
+   (core/invoke client :editorial-version (merge opts {:object-id object-id :version version}))))
+
+(defn editorial-drafts-discard
+  "Discards a draft the requester may remove.
+
+  POST /editorial/objects/{objectId}/versions/{version}/discard (editorialDraftsDiscard); answers EditorialVersion.
+
+  Required:
+    object-id (integer)
+    version (integer)"
+  ([client object-id version]
+   (editorial-drafts-discard client object-id version {}))
+  ([client object-id version opts]
+   (core/invoke client :editorial-drafts-discard (merge opts {:object-id object-id :version version}))))
+
+(defn editorial-drafts-form
+  "What the edit form of a draft of the requester shows (content/edit/edit.tpl): the object, its class, the language, the fields with their datatype and stored value, and the session's form token. The form posts to content/edit.
+
+  GET /editorial/objects/{objectId}/versions/{version}/form (editorialDraftsForm); answers EditorialForm.
+
+  Required:
+    object-id (integer)
+    version (integer)
+
+  Options:
+    :language (string) Default: the draft's initial language.
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client object-id version]
+   (editorial-drafts-form client object-id version {}))
+  ([client object-id version opts]
+   (core/invoke client :editorial-drafts-form (merge opts {:object-id object-id :version version}))))
+
+(defn editorial-preview-token
+  "A short-lived token to read a version with preview(token:) (GraphQL createPreviewToken).
+
+  POST /editorial/objects/{objectId}/versions/{version}/preview-token (editorialPreviewToken); answers EditorialPreviewToken.
+
+  Required:
+    object-id (integer)
+    version (integer)
+
+  Options:
+    :body (object, the JSON request body)"
+  ([client object-id version]
+   (editorial-preview-token client object-id version {}))
+  ([client object-id version opts]
+   (core/invoke client :editorial-preview-token (merge opts {:object-id object-id :version version}))))
+
+(defn editorial-drafts-publish
+  "Publishes a draft of the requester through content/publish (its workflows, an approval or a wait-until-date event, apply).
+
+  POST /editorial/objects/{objectId}/versions/{version}/publish (editorialDraftsPublish); answers EditorialScheduleResult.
+
+  Required:
+    object-id (integer)
+    version (integer)"
+  ([client object-id version]
+   (editorial-drafts-publish client object-id version {}))
+  ([client object-id version opts]
+   (core/invoke client :editorial-drafts-publish (merge opts {:object-id object-id :version version}))))
+
+(defn editorial-schedule-set
+  "Writes the publish and take-down dates into a draft of the requester, and publishes it to wait for the date when asked.
+
+  POST /editorial/objects/{objectId}/versions/{version}/schedule (editorialScheduleSet); answers EditorialScheduleResult.
+
+  Required:
+    object-id (integer)
+    version (integer)
+
+  Options:
+    :body (object, the JSON request body)"
+  ([client object-id version]
+   (editorial-schedule-set client object-id version {}))
+  ([client object-id version opts]
+   (core/invoke client :editorial-schedule-set (merge opts {:object-id object-id :version version}))))
+
 (defn get-location
   "The content at a location.
 
@@ -96,16 +557,123 @@
     :sort (one of PATH, PUBLISHED, MODIFIED, SECTION, DEPTH, CLASS_IDENTIFIER, CLASS_NAME, PRIORITY, NAME, NODE_ID) What the list is sorted by; default: the sorting of the parent location.
     :order (one of ASC, DESC) ASC or DESC (with sort).
     :class (string) Comma separated class identifiers: only these.
-    :depth (integer) How deep (default 1: the children)."
+    :depth (integer) How deep (default 1: the children).
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
   ([client location-id]
    (list-children client location-id {}))
   ([client location-id opts]
    (core/invoke client :list-children (merge opts {:location-id location-id}))))
 
+(defn media-aliases
+  "The image aliases of the site: sizes, filters and the formats it negotiates.
+
+  GET /media/aliases (mediaAliases); answers MediaAliases.
+
+  Options:
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client]
+   (media-aliases client {}))
+  ([client opts]
+   (core/invoke client :media-aliases opts)))
+
+(defn media-metadata
+  "An image or file field: name, type, size, dimensions, PDF pages and EXIF without position.
+
+  GET /media/files/{contentId}/{attribute} (mediaMetadata); answers MediaMetadata.
+
+  Required:
+    content-id (integer)
+    attribute (string)
+
+  Options:
+    :language (string)
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client content-id attribute]
+   (media-metadata client content-id attribute {}))
+  ([client content-id attribute opts]
+   (core/invoke client :media-metadata (merge opts {:content-id content-id :attribute attribute}))))
+
+(defn media-image
+  "An image field: its variations, a srcset, the focal point and crop, the alternative text.
+
+  GET /media/images/{contentId}/{attribute} (mediaImage); answers MediaImage.
+
+  Required:
+    content-id (integer)
+    attribute (string)
+
+  Options:
+    :language (string)
+    :aliases (vector of string) The aliases to answer (default: every alias of AliasList[]).
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client content-id attribute]
+   (media-image client content-id attribute {}))
+  ([client content-id attribute opts]
+   (core/invoke client :media-image (merge opts {:content-id content-id :attribute attribute}))))
+
+(defn media-focal-point-set
+  "Sets (or removes, with null) the focal point and the crop rectangle of an image field in a draft of the requester.
+
+  POST /media/images/{contentId}/{attribute}/focal-point (mediaFocalPointSet); answers MediaFocalPointResult.
+
+  Required:
+    content-id (integer)
+    attribute (string)
+    body (object, the JSON request body)"
+  ([client content-id attribute body]
+   (media-focal-point-set client content-id attribute body {}))
+  ([client content-id attribute body opts]
+   (core/invoke client :media-focal-point-set (merge opts {:content-id content-id :attribute attribute :body body}))))
+
+(defn media-upload-sign
+  "A short-lived signed address to send one file to, for a file field of a draft of the requester.
+
+  POST /media/uploads (mediaUploadSign); answers MediaUploadSigned.
+
+  Required:
+    body (object, the JSON request body)"
+  ([client body]
+   (media-upload-sign client body {}))
+  ([client body opts]
+   (core/invoke client :media-upload-sign (merge opts {:body body}))))
+
+(defn media-upload-status
+  "An upload of the requester: received, refused with the reason, committed.
+
+  GET /media/uploads/{uploadId} (mediaUploadStatus); answers MediaUpload.
+
+  Required:
+    upload-id (string)
+
+  Options:
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
+  ([client upload-id]
+   (media-upload-status client upload-id {}))
+  ([client upload-id opts]
+   (core/invoke client :media-upload-status (merge opts {:upload-id upload-id}))))
+
+(defn media-upload-commit
+  "Writes a received and checked upload into its field of the draft (the draft is not published).
+
+  POST /media/uploads/{uploadId}/commit (mediaUploadCommit); answers MediaUpload.
+
+  Required:
+    upload-id (string)
+
+  Options:
+    :body (object, the JSON request body)"
+  ([client upload-id]
+   (media-upload-commit client upload-id {}))
+  ([client upload-id opts]
+   (core/invoke client :media-upload-commit (merge opts {:upload-id upload-id}))))
+
 (defn get-open-api-document
   "This document (also at /api/openapi.json).
 
-  GET /openapi.json (getOpenApiDocument); answers any."
+  GET /openapi.json (getOpenApiDocument); answers any.
+
+  Options:
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
   ([client]
    (get-open-api-document client {}))
   ([client opts]
@@ -116,17 +684,16 @@
 
   GET /resolve (resolvePath); answers Content.
 
-  Required:
-    path (string) The URL alias; / is the root of the siteaccess.
-
   Options:
+    :url-alias (string) The URL alias; / is the root of the siteaccess.
+    :path (string) Deprecated since 6.0.15, use urlAlias: the URL alias; urlAlias wins when both are sent.
     :lang (string) The translation to read (eng-GB); default: the siteaccess languages in order.
     :image-aliases (string) Comma separated image aliases each image field lists (default rest.ini ImageAliases[]).
     :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
-  ([client path]
-   (resolve-path client path {}))
-  ([client path opts]
-   (core/invoke client :resolve-path (merge opts {:path path}))))
+  ([client]
+   (resolve-path client {}))
+  ([client opts]
+   (core/invoke client :resolve-path opts)))
 
 (defn search
   "Search with the search engine of the site.
@@ -143,7 +710,8 @@
     :image-aliases (string) Comma separated image aliases each image field lists (default rest.ini ImageAliases[]).
     :limit (integer) Items per page (rest.ini DefaultLimit, at most MaxLimit).
     :offset (integer) Items to skip.
-    :cursor (string) The nextCursor of the page before (instead of offset)."
+    :cursor (string) The nextCursor of the page before (instead of offset).
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
   ([client q]
    (search client q {}))
   ([client q opts]
@@ -152,7 +720,10 @@
 (defn get-version
   "The API version, the kernel version and the schema hashes.
 
-  GET /version (getVersion); answers Version."
+  GET /version (getVersion); answers Version.
+
+  Options:
+    :if-none-match (string) The ETag of an answer the client has: 304 when it is still current."
   ([client]
    (get-version client {}))
   ([client opts]

@@ -26,6 +26,9 @@
   (let [seen (atom nil)
         server (serve (fn [^HttpExchange exchange]
                         (reset! seen {:uri (str (.getRequestURI exchange))
+                                      :method (.getRequestMethod exchange)
+                                      :body (slurp (.getRequestBody exchange))
+                                      :content-type (.getFirst (.getRequestHeaders exchange) "Content-Type")
                                       :auth (.getFirst (.getRequestHeaders exchange) "Authorization")
                                       :if-none-match (.getFirst (.getRequestHeaders exchange) "If-None-Match")})
                         (cond
@@ -46,6 +49,10 @@
         (is (exp/not-modified? (try (api/get-content client 57 {:if-none-match "\"v1\""}) nil
                                     (catch clojure.lang.ExceptionInfo e e))))
         (is (exp/not-found? (try (api/get-content client 404) nil
-                                 (catch clojure.lang.ExceptionInfo e e)))))
+                                 (catch clojure.lang.ExceptionInfo e e))))
+        (api/editorial-location-move client 59 {:new-parent-node-id 2})
+        (is (= "POST" (:method @seen)))
+        (is (= "{\"newParentNodeId\":2}" (:body @seen)))
+        (is (= "application/json" (:content-type @seen))))
       (finally
         (.stop ^HttpServer server 0)))))

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.2
+
+- Updated: The client is generated from the kernel's core contract `share/api/exponential-core.openapi.json`
+  (schema `32822b8b68a6`, published by se7enxweb/exponential since `d867300022`, before `da5fb4df49c5`), the read API with the editorial, media and access feature sets. The scripts take
+  `CONTRACT=core|extended` (default core).
+- Added: The operations of the editorial, media and access feature sets: drafts, versions, diff, locks, locations,
+  translations, approval, scheduling, preview tokens, uploads, image aliases and focal points, access checks.
+- Updated: `GET /resolve` takes `urlAlias`; `path` is deprecated and still accepted.
+- Updated: `Content` is one object schema instead of an `allOf`, every cacheable GET takes `If-None-Match`, and eztags
+  fields carry `<field>_tags`.
+- Added: `scripts/generate.py` generates every operation of the contract, GET, POST, PUT, PATCH and DELETE, with the JSON request body in the contract data (`:body` of an operation). A request body is a map with the kebab-case keywords of its schema, sent as `application/json` with the names of the contract; a list parameter is a vector, sent comma separated. The `:http-fn` request has `:body`.
+- Added: `exp/resolve-alias` sends the address as `urlAlias` and as the deprecated `path`, so that older kernels that require `path` still answer.
+- Updated: The generator reads the validation keywords, and a `oneOf` of several shapes or a list of types as any JSON value.
+
 ## 0.0.1
 
 - Added: The Clojure client of the content REST API `/api/content/v1`, generated from the kernel's core contract

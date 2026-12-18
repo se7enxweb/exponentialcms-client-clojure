@@ -16,7 +16,7 @@
 
 (def version
   "The version of this client."
-  "0.0.1")
+  "0.0.2")
 
 (def schema-hash
   "The schema hash of the contract this client was generated from."
@@ -119,10 +119,11 @@
   [{:keys [connect-timeout-ms]}]
   (let [http-client (delay ((requiring-resolve 'hato.client/build-http-client)
                             {:connect-timeout connect-timeout-ms :redirect-policy :normal}))]
-    (fn [{:keys [method url headers timeout-ms]}]
+    (fn [{:keys [method url headers body timeout-ms]}]
       (let [response ((requiring-resolve 'hato.client/request)
-                      {:method method :url url :headers headers :timeout timeout-ms
-                       :http-client @http-client :as :string :throw-exceptions? false})]
+                      (cond-> {:method method :url url :headers headers :timeout timeout-ms
+                               :http-client @http-client :as :string :throw-exceptions? false}
+                        body (assoc :body body)))]
         (select-keys response [:status :headers :body])))))
 
 (defn client
@@ -138,8 +139,9 @@
     :user-agent         the User-Agent (default exponentialcms-client-clojure/<version>)
     :timeout-ms         the time a request may take (default 30000)
     :connect-timeout-ms the time a connection may take (default 10000)
-    :http-fn            sends a request instead of hato: a function of {:method :url :headers :timeout-ms} that
-                        returns {:status :headers :body} with the body as a string (tests, another HTTP client)
+    :http-fn            sends a request instead of hato: a function of {:method :url :headers :body :timeout-ms}
+                        (:body, the JSON text of the request body, only when there is one) that returns
+                        {:status :headers :body} with the body as a string (tests, another HTTP client)
 
   The client is a map; the token is kept in a function, so printing the client never shows it."
   ([base-url] (client base-url {}))
@@ -174,6 +176,12 @@
   (let [t (:type param)
         t (if (and (vector? t) (= :nullable (first t))) (second t) t)]
     (cond
+      ;; a list, comma separated (style form, explode false)
+      (and (vector? t) (= :array (first t)))
+      (if (sequential? v)
+        (str/join "," (map #(param-text op-key (assoc param :type (second t)) %) v))
+        (param-text op-key (assoc param :type (second t)) v))
+
       (and (vector? t) (= :enum (first t)))
       (cond (string? v) v
             (keyword? v) (or (enum-match (second t) v) (throw (invalid op-key param v)))
@@ -187,16 +195,46 @@
                                       :else (throw (invalid op-key param v)))
       :else (throw (invalid op-key param v)))))
 
+(defn- json-value
+  "A value of the request body as the JSON the contract describes: the kebab-case keywords of the properties of the
+  schema become their names in the contract (:new-parent-node-id is \"newParentNodeId\"), other keys and values stay."
+  [type value]
+  (cond
+    (nil? value) nil
+    (string? type) (json-value [:ref type] value)
+    (map? type) (if (map? value)
+                  (let [by-key (into {} (map (fn [[prop p]] [(:key p) [prop p]])) (:properties type))]
+                    (reduce-kv (fn [m k v]
+                                 (if-let [[prop p] (by-key k)]
+                                   (assoc m prop (json-value (:type p) v))
+                                   (assoc m (if (keyword? k) (name k) k)
+                                          (if (:additional type) (json-value (:additional type) v) v))))
+                               {}
+                               value))
+                  value)
+    (vector? type) (let [[head arg] type]
+                     (case head
+                       :ref (json-value (schema! arg) value)
+                       :nullable (json-value arg value)
+                       :array (if (sequential? value) (mapv #(json-value arg %) value) value)
+                       value))
+    :else value))
+
 (defn- encode [text]
   (str/replace (URLEncoder/encode ^String text "UTF-8") "+" "%20"))
 
 (defn request-for
   "The HTTP request invoke sends for an operation and its parameters, as a map {:method :url :headers
-  :timeout-ms}, without sending it."
+  :timeout-ms}, and :body, the JSON text of the request body (the parameter :body), when the operation takes one;
+  without sending it."
   [client op-key params]
   (let [op (operation! op-key)
         by-key (into {} (map (juxt :key identity)) (:params op))
-        unknown (remove by-key (keys params))]
+        body-type (:body op)
+        body (:body params)
+        params (dissoc params :body)
+        unknown (cond-> (vec (remove by-key (keys params)))
+                  (and (some? body) (nil? body-type)) (conj :body))]
     (when (seq unknown)
       (throw (failure :invalid-argument (str (name op-key) " has no parameters " (vec unknown))
                       {:operation op-key :parameters (vec unknown)})))
@@ -204,6 +242,9 @@
       (when (and (:required p) (nil? (get params (:key p))))
         (throw (failure :invalid-argument (str (name op-key) " needs the parameter " (:key p))
                         {:operation op-key :parameter (:key p)}))))
+    (when (and (:required body-type) (nil? body))
+      (throw (failure :invalid-argument (str (name op-key) " needs the request body :body")
+                      {:operation op-key :parameter :body})))
     (let [defaults {:lang (::language client) :image-aliases (::image-aliases client)}
           value (fn [p] (let [v (get params (:key p) ::none)] (if (= ::none v) (get defaults (:key p)) v)))
           path (reduce (fn [path p]
@@ -221,11 +262,13 @@
                                        :when (some? v)]
                                    [(str/lower-case (:name p)) (param-text op-key p v)]))
           token (when-let [f (::token-fn client)] (f))]
-      {:method (:method op)
-       :url (str (::base-url client) path (when (seq query) (str "?" (str/join "&" query))))
-       :headers (cond-> (merge {"accept" accept "user-agent" (::user-agent client)} header-params)
-                  token (assoc "authorization" (str "Bearer " token)))
-       :timeout-ms (::timeout-ms client)})))
+      (cond-> {:method (:method op)
+               :url (str (::base-url client) path (when (seq query) (str "?" (str/join "&" query))))
+               :headers (cond-> (merge {"accept" accept "user-agent" (::user-agent client)} header-params)
+                          token (assoc "authorization" (str "Bearer " token))
+                          (some? body) (assoc "content-type" "application/json"))
+               :timeout-ms (::timeout-ms client)}
+        (some? body) (assoc :body (json/write-value-as-string (json-value (:type body-type) body)))))))
 
 ;; Answers
 
@@ -313,6 +356,14 @@
       (throw (failure :not-modified (str (name op-key) ": not modified") {:operation op-key :status status :meta m}))
 
       :else (throw (error-answer op-key status headers body m)))))
+
+(defn resolve-alias
+  "The content at a URL alias of the site (GET /resolve): (resolve-alias client \"/About-us\"). The address is sent
+  as urlAlias and as the deprecated path: current kernels take urlAlias, older ones require path. opts are the
+  other parameters of :resolve-path (:lang, :image-aliases, :if-none-match)."
+  ([client url-alias] (resolve-alias client url-alias {}))
+  ([client url-alias opts]
+   (invoke client :resolve-path (merge opts {:url-alias url-alias :path url-alias}))))
 
 (defn pages
   "A lazy sequence of the pages of a list: f is called with the cursor, nil for the first page, then the

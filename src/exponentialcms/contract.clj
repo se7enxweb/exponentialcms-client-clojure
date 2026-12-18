@@ -7,11 +7,11 @@
 
 (def schema-hash
   "The schema hash of the contract this client was generated from (X-Exponential-Schema)."
-  "da5fb4df49c5")
+  "32822b8b68a6")
 
 (def api-version
   "info.version of the contract."
-  "1.0.0+da5fb4df49c5")
+  "1.0.0+32822b8b68a6")
 
 (def api-title
   "info.title of the contract."
@@ -19,7 +19,44 @@
 
 (def schemas
   "Every schema of components.schemas, by its name in the contract."
-  {"Author" {:kind :object
+  {"AccessCapabilities" {:kind :object
+                         :properties {"signedIn" {:key :signed-in, :type :boolean, :required true}
+                                      "nodes" {:key :nodes
+                                               :type [:array [:ref "AccessNode"]]
+                                               :required true}}}
+   "AccessChecks" {:kind :object
+                   :properties {"items" {:key :items
+                                         :type [:array [:ref "AccessResult"]]
+                                         :required true}}}
+   "AccessNode" {:kind :object
+                 :properties {"nodeId" {:key :node-id, :type :integer, :required true}
+                              "read" {:key :read, :type :boolean, :required true}
+                              "edit" {:key :edit, :type :boolean, :required true}
+                              "remove" {:key :remove, :type :boolean, :required true}
+                              "hide" {:key :hide, :type :boolean, :required true}
+                              "move" {:key :move, :type :boolean, :required true}
+                              "addLocation" {:key :add-location, :type :boolean, :required true}
+                              "removeLocation" {:key :remove-location
+                                                :type :boolean
+                                                :required true}
+                              "create" {:key :create, :type :boolean, :required true}
+                              "createClasses" {:key :create-classes
+                                               :type [:array :string]
+                                               :required true}
+                              "editLanguages" {:key :edit-languages
+                                               :type [:array :string]
+                                               :required true}
+                              "createLanguages" {:key :create-languages
+                                                 :type [:array :string]
+                                                 :required true}
+                              "diff" {:key :diff, :type :boolean, :required true}}}
+   "AccessResult" {:kind :object
+                   :properties {"module" {:key :module, :type :string, :required true}
+                                "function" {:key :function, :type :string, :required true}
+                                "access" {:key :access
+                                          :type [:enum ["yes" "limited" "no"]]
+                                          :required true}}}
+   "Author" {:kind :object
              :properties {"name" {:key :name, :type [:nullable :string], :required true}}}
    "BinaryFile" {:kind :object
                  :properties {"fileName" {:key :file-name
@@ -34,7 +71,34 @@
                                             :type [:nullable :string]
                                             :required true}
                               "path" {:key :path, :type [:nullable :string], :required true}}}
-   "Content" [:ref "ContentBase"]
+   "Content" {:kind :object
+              :properties {"id" {:key :id, :type :integer, :required true}
+                           "remoteId" {:key :remote-id, :type :string, :required true}
+                           "classIdentifier" {:key :class-identifier, :type :string, :required true}
+                           "className" {:key :class-name, :type :string, :required true}
+                           "name" {:key :name, :type :string, :required true}
+                           "language" {:key :language, :type :string, :required true}
+                           "languages" {:key :languages, :type [:array :string], :required true}
+                           "mainLanguage" {:key :main-language, :type :string, :required true}
+                           "published" {:key :published
+                                        :type [:nullable :date-time]
+                                        :required true}
+                           "modified" {:key :modified, :type [:nullable :date-time], :required true}
+                           "ownerId" {:key :owner-id, :type [:nullable :integer], :required true}
+                           "sectionId" {:key :section-id
+                                        :type [:nullable :integer]
+                                        :required true}
+                           "mainLocationId" {:key :main-location-id
+                                             :type [:nullable :integer]
+                                             :required true}
+                           "url" {:key :url, :type [:nullable :string], :required true}
+                           "location" {:key :location
+                                       :type [:nullable [:ref "Location"]]
+                                       :required true}
+                           "href" {:key :href, :type :string, :required true}
+                           "fields" {:key :fields
+                                     :type {:kind :object, :properties {}, :additional :any}
+                                     :required true}}}
    "ContentBase" {:kind :object
                   :properties {"id" {:key :id, :type :integer, :required true}
                                "remoteId" {:key :remote-id, :type :string, :required true}
@@ -132,6 +196,430 @@
                     :properties {"currency" {:key :currency, :type :string, :required true}
                                  "value" {:key :value, :type [:nullable :number], :required true}
                                  "type" {:key :type, :type [:nullable :integer], :required true}}}
+   "EditorialCapabilities" {:kind :object
+                            :properties {"mutationsEnabled" {:key :mutations-enabled
+                                                             :type :boolean
+                                                             :required true}
+                                         "draftEditing" {:key :draft-editing
+                                                         :type :boolean
+                                                         :required true}
+                                         "editLocks" {:key :edit-locks
+                                                      :type :boolean
+                                                      :required true}
+                                         "maxUploadSize" {:key :max-upload-size
+                                                          :type :integer
+                                                          :required true}
+                                         "languages" {:key :languages
+                                                      :type [:array :string]
+                                                      :required true}}}
+   "EditorialContentResult" {:kind :object
+                             :properties {"status" {:key :status
+                                                    :type [:enum
+                                                           ["PUBLISHED"
+                                                            "DRAFT"
+                                                            "PENDING"
+                                                            "CANCELLED"
+                                                            "DONE"
+                                                            "TRASHED"
+                                                            "DELETED"]]
+                                                    :required true}
+                                          "contentId" {:key :content-id
+                                                       :type [:nullable :integer]
+                                                       :required true}
+                                          "nodeId" {:key :node-id
+                                                    :type [:nullable :integer]
+                                                    :required true}
+                                          "version" {:key :version
+                                                     :type [:nullable :integer]
+                                                     :required true}}}
+   "EditorialDiff" {:kind :object
+                    :properties {"objectId" {:key :object-id, :type :integer, :required true}
+                                 "from" {:key :from, :type :integer, :required true}
+                                 "to" {:key :to, :type :integer, :required true}
+                                 "language" {:key :language, :type :string, :required true}
+                                 "changed" {:key :changed, :type :integer, :required true}
+                                 "fields" {:key :fields
+                                           :type [:array [:ref "EditorialDiffField"]]
+                                           :required true}}}
+   "EditorialDiffField" {:kind :object
+                         :properties {"identifier" {:key :identifier, :type :string, :required true}
+                                      "datatype" {:key :datatype, :type :string, :required true}
+                                      "from" {:key :from, :type [:nullable :string], :required true}
+                                      "to" {:key :to, :type [:nullable :string], :required true}
+                                      "changed" {:key :changed, :type :boolean, :required true}}}
+   "EditorialEditing" {:kind :object
+                       :properties {"objectId" {:key :object-id, :type :integer, :required true}
+                                    "minutes" {:key :minutes, :type :integer, :required true}
+                                    "items" {:key :items
+                                             :type [:array [:ref "EditorialEditingItem"]]
+                                             :required true}}}
+   "EditorialEditingItem" {:kind :object
+                           :properties {"version" {:key :version, :type :integer, :required true}
+                                        "language" {:key :language, :type :string, :required true}
+                                        "creatorId" {:key :creator-id
+                                                     :type :integer
+                                                     :required true}
+                                        "mine" {:key :mine, :type :boolean, :required true}
+                                        "modified" {:key :modified, :type :string, :required true}}}
+   "EditorialField" {:kind :object
+                     :properties {"identifier" {:key :identifier, :type :string, :required true}
+                                  "value" {:key :value, :type [:nullable :string], :required false}
+                                  "format" {:key :format
+                                            :type [:enum ["RAW" "TEXT" "HTML"]]
+                                            :required false}}}
+   "EditorialForm" {:kind :object
+                    :properties {"objectId" {:key :object-id, :type :integer, :required true}
+                                 "version" {:key :version, :type :integer, :required true}
+                                 "language" {:key :language, :type :string, :required true}
+                                 "languageName" {:key :language-name, :type :string, :required true}
+                                 "initialLanguage" {:key :initial-language
+                                                    :type :string
+                                                    :required true}
+                                 "objectName" {:key :object-name, :type :string, :required true}
+                                 "classIdentifier" {:key :class-identifier
+                                                    :type :string
+                                                    :required true}
+                                 "className" {:key :class-name, :type :string, :required true}
+                                 "classDescription" {:key :class-description
+                                                     :type :string
+                                                     :required true}
+                                 "categories" {:key :categories
+                                               :type {:kind :object
+                                                      :properties {"default" {:key :default
+                                                                              :type :string
+                                                                              :required true}
+                                                                   "names" {:key :names
+                                                                            :type [:array
+                                                                                   {:kind :object
+                                                                                    :properties {"identifier" {:key :identifier
+                                                                                                               :type :string
+                                                                                                               :required true}
+                                                                                                 "name" {:key :name
+                                                                                                         :type :string
+                                                                                                         :required true}}}]
+                                                                            :required true}}}
+                                               :required true}
+                                 "additionalTemplates" {:key :additional-templates
+                                                        :type [:array :string]
+                                                        :required true}
+                                 "formToken" {:key :form-token
+                                              :type [:nullable :string]
+                                              :required true}
+                                 "redirectAfter" {:key :redirect-after
+                                                  :type :string
+                                                  :required true}
+                                 "fields" {:key :fields
+                                           :type [:array [:ref "EditorialFormField"]]
+                                           :required true}
+                                 "page" {:key :page
+                                         :type [:ref "EditorialFormPage"]
+                                         :required true}}}
+   "EditorialFormField" {:kind :object
+                         :properties {"id" {:key :id, :type :integer, :required true}
+                                      "classAttributeId" {:key :class-attribute-id
+                                                          :type :integer
+                                                          :required true}
+                                      "identifier" {:key :identifier, :type :string, :required true}
+                                      "name" {:key :name, :type :string, :required true}
+                                      "description" {:key :description
+                                                     :type :string
+                                                     :required true}
+                                      "datatype" {:key :datatype, :type :string, :required true}
+                                      "category" {:key :category, :type :string, :required true}
+                                      "required" {:key :required, :type :boolean, :required true}
+                                      "informationCollector" {:key :information-collector
+                                                              :type :boolean
+                                                              :required true}
+                                      "canTranslate" {:key :can-translate
+                                                      :type :boolean
+                                                      :required true}
+                                      "groupedInput" {:key :grouped-input
+                                                      :type :boolean
+                                                      :required true}
+                                      "hidden" {:key :hidden, :type :boolean, :required true}
+                                      "dataText" {:key :data-text
+                                                  :type [:nullable :string]
+                                                  :required true}
+                                      "dataInt" {:key :data-int
+                                                 :type [:nullable :integer]
+                                                 :required true}
+                                      "dataFloat" {:key :data-float
+                                                   :type [:nullable :number]
+                                                   :required true}
+                                      "account" {:key :account
+                                                 :type [:nullable
+                                                        {:kind :object
+                                                         :properties {"login" {:key :login
+                                                                               :type :string
+                                                                               :required false}
+                                                                      "email" {:key :email
+                                                                               :type :string
+                                                                               :required false}
+                                                                      "hasStoredLogin" {:key :has-stored-login
+                                                                                        :type :boolean
+                                                                                        :required false}}}]
+                                                 :required true}
+                                      "settings" {:key :settings
+                                                  :type {:kind :object
+                                                         :properties {"dataInt1" {:key :data-int1
+                                                                                  :type :integer
+                                                                                  :required false}
+                                                                      "dataInt2" {:key :data-int2
+                                                                                  :type :integer
+                                                                                  :required false}
+                                                                      "dataInt3" {:key :data-int3
+                                                                                  :type :integer
+                                                                                  :required false}
+                                                                      "dataInt4" {:key :data-int4
+                                                                                  :type :integer
+                                                                                  :required false}
+                                                                      "dataFloat1" {:key :data-float1
+                                                                                    :type :number
+                                                                                    :required false}
+                                                                      "dataFloat2" {:key :data-float2
+                                                                                    :type :number
+                                                                                    :required false}
+                                                                      "dataFloat3" {:key :data-float3
+                                                                                    :type :number
+                                                                                    :required false}
+                                                                      "dataFloat4" {:key :data-float4
+                                                                                    :type :number
+                                                                                    :required false}
+                                                                      "dataText1" {:key :data-text1
+                                                                                   :type :string
+                                                                                   :required false}
+                                                                      "dataText2" {:key :data-text2
+                                                                                   :type :string
+                                                                                   :required false}
+                                                                      "dataText3" {:key :data-text3
+                                                                                   :type :string
+                                                                                   :required false}
+                                                                      "dataText4" {:key :data-text4
+                                                                                   :type :string
+                                                                                   :required false}
+                                                                      "dataText5" {:key :data-text5
+                                                                                   :type :string
+                                                                                   :required false}}}
+                                                  :required true}
+                                      "state" {:key :state, :type [:nullable :any], :required true}}}
+   "EditorialFormPage" {:kind :object
+                        :properties {"locked" {:key :locked, :type :boolean, :required true}
+                                     "blocks" {:key :blocks
+                                               :type [:array
+                                                      {:kind :object
+                                                       :properties {"template" {:key :template
+                                                                                :type :string
+                                                                                :required true}
+                                                                    "html" {:key :html
+                                                                            :type :string
+                                                                            :required true}}}]
+                                               :required true}
+                                     "stylesheetFiles" {:key :stylesheet-files
+                                                        :type [:array :string]
+                                                        :required true}
+                                     "scriptFiles" {:key :script-files
+                                                    :type [:array :string]
+                                                    :required true}
+                                     "stylesheets" {:key :stylesheets
+                                                    :type [:array :string]
+                                                    :required true}
+                                     "scripts" {:key :scripts
+                                                :type [:array :string]
+                                                :required true}}}
+   "EditorialInbox" {:kind :object
+                     :properties {"items" {:key :items
+                                           :type [:array [:ref "EditorialInboxItem"]]
+                                           :required true}
+                                  "total" {:key :total, :type :integer, :required true}
+                                  "offset" {:key :offset, :type :integer, :required true}
+                                  "limit" {:key :limit, :type :integer, :required true}
+                                  "waiting" {:key :waiting, :type :integer, :required true}
+                                  "waitingForMe" {:key :waiting-for-me
+                                                  :type :integer
+                                                  :required true}
+                                  "unreadItems" {:key :unread-items, :type :integer, :required true}}}
+   "EditorialInboxItem" {:kind :object
+                         :properties {"id" {:key :id, :type :integer, :required true}
+                                      "type" {:key :type, :type :string, :required true}
+                                      "typeName" {:key :type-name, :type :string, :required true}
+                                      "state" {:key :state
+                                               :type [:enum
+                                                      ["waiting"
+                                                       "approved"
+                                                       "denied"
+                                                       "open"
+                                                       "closed"]]
+                                               :required true}
+                                      "title" {:key :title, :type :string, :required true}
+                                      "objectId" {:key :object-id, :type :integer, :required true}
+                                      "version" {:key :version, :type :integer, :required true}
+                                      "authorId" {:key :author-id, :type :integer, :required true}
+                                      "isCreator" {:key :is-creator, :type :boolean, :required true}
+                                      "isApprover" {:key :is-approver
+                                                    :type :boolean
+                                                    :required true}
+                                      "unread" {:key :unread, :type :boolean, :required true}
+                                      "unreadMessages" {:key :unread-messages
+                                                        :type :integer
+                                                        :required true}
+                                      "messageCount" {:key :message-count
+                                                      :type :integer
+                                                      :required true}
+                                      "groupId" {:key :group-id, :type :integer, :required true}
+                                      "created" {:key :created, :type :string, :required true}
+                                      "modified" {:key :modified, :type :string, :required true}}}
+   "EditorialLock" {:kind :object
+                    :properties {"objectId" {:key :object-id, :type :integer, :required true}
+                                 "language" {:key :language, :type :string, :required true}
+                                 "held" {:key :held, :type :boolean, :required true}
+                                 "userId" {:key :user-id
+                                           :type [:nullable :integer]
+                                           :required true}
+                                 "userName" {:key :user-name
+                                             :type [:nullable :string]
+                                             :required true}
+                                 "acquired" {:key :acquired
+                                             :type [:nullable :string]
+                                             :required true}
+                                 "expires" {:key :expires
+                                            :type [:nullable :string]
+                                            :required true}
+                                 "mine" {:key :mine, :type :boolean, :required true}}}
+   "EditorialMyDraft" {:kind :object
+                       :properties {"objectId" {:key :object-id, :type :integer, :required true}
+                                    "version" {:key :version, :type :integer, :required true}
+                                    "status" {:key :status
+                                              :type [:enum
+                                                     ["draft"
+                                                      "published"
+                                                      "pending"
+                                                      "archived"
+                                                      "rejected"
+                                                      "internal_draft"]]
+                                              :required true}
+                                    "creatorId" {:key :creator-id, :type :integer, :required true}
+                                    "mine" {:key :mine, :type :boolean, :required true}
+                                    "created" {:key :created, :type :string, :required true}
+                                    "modified" {:key :modified, :type :string, :required true}
+                                    "initialLanguage" {:key :initial-language
+                                                       :type :string
+                                                       :required true}
+                                    "languages" {:key :languages
+                                                 :type [:array :string]
+                                                 :required true}
+                                    "language" {:key :language, :type :string, :required true}
+                                    "name" {:key :name, :type :string, :required true}
+                                    "classIdentifier" {:key :class-identifier
+                                                       :type :string
+                                                       :required true}}}
+   "EditorialMyDraftPage" {:kind :object
+                           :properties {"items" {:key :items
+                                                 :type [:array [:ref "EditorialMyDraft"]]
+                                                 :required true}
+                                        "total" {:key :total, :type :integer, :required true}
+                                        "offset" {:key :offset, :type :integer, :required true}
+                                        "limit" {:key :limit, :type :integer, :required true}}}
+   "EditorialPreviewToken" {:kind :object
+                            :properties {"token" {:key :token, :type :string, :required true}
+                                         "expires" {:key :expires, :type :string, :required true}
+                                         "contentId" {:key :content-id
+                                                      :type :integer
+                                                      :required true}
+                                         "version" {:key :version, :type :integer, :required true}
+                                         "language" {:key :language, :type :string, :required true}}}
+   "EditorialSchedule" {:kind :object
+                        :properties {"objectId" {:key :object-id, :type :integer, :required true}
+                                     "publish" {:key :publish
+                                                :type {:kind :object
+                                                       :properties {"available" {:key :available
+                                                                                 :type :boolean
+                                                                                 :required true}
+                                                                    "field" {:key :field
+                                                                             :type [:nullable
+                                                                                    :string]
+                                                                             :required true}
+                                                                    "precision" {:key :precision
+                                                                                 :type [:nullable
+                                                                                        :string]
+                                                                                 :required true}
+                                                                    "why" {:key :why
+                                                                           :type [:nullable :string]
+                                                                           :required true}
+                                                                    "at" {:key :at
+                                                                          :type [:nullable :string]
+                                                                          :required true}}}
+                                                :required true}
+                                     "takeDown" {:key :take-down
+                                                 :type {:kind :object
+                                                        :properties {"available" {:key :available
+                                                                                  :type :boolean
+                                                                                  :required true}
+                                                                     "field" {:key :field
+                                                                              :type [:nullable
+                                                                                     :string]
+                                                                              :required true}
+                                                                     "precision" {:key :precision
+                                                                                  :type [:nullable
+                                                                                         :string]
+                                                                                  :required true}
+                                                                     "why" {:key :why
+                                                                            :type [:nullable
+                                                                                   :string]
+                                                                            :required true}
+                                                                     "at" {:key :at
+                                                                           :type [:nullable :string]
+                                                                           :required true}}}
+                                                 :required true}}}
+   "EditorialScheduleResult" {:kind :object
+                              :properties {"objectId" {:key :object-id
+                                                       :type :integer
+                                                       :required true}
+                                           "version" {:key :version, :type :integer, :required true}
+                                           "publishAt" {:key :publish-at
+                                                        :type [:nullable :string]
+                                                        :required true}
+                                           "takeDownAt" {:key :take-down-at
+                                                         :type [:nullable :string]
+                                                         :required true}
+                                           "deferred" {:key :deferred
+                                                       :type :boolean
+                                                       :required true}
+                                           "status" {:key :status
+                                                     :type [:enum
+                                                            ["draft"
+                                                             "published"
+                                                             "pending"
+                                                             "cancelled"]]
+                                                     :required true}}}
+   "EditorialVersion" {:kind :object
+                       :properties {"objectId" {:key :object-id, :type :integer, :required true}
+                                    "version" {:key :version, :type :integer, :required true}
+                                    "status" {:key :status
+                                              :type [:enum
+                                                     ["draft"
+                                                      "published"
+                                                      "pending"
+                                                      "archived"
+                                                      "rejected"
+                                                      "internal_draft"]]
+                                              :required true}
+                                    "creatorId" {:key :creator-id, :type :integer, :required true}
+                                    "mine" {:key :mine, :type :boolean, :required true}
+                                    "created" {:key :created, :type :string, :required true}
+                                    "modified" {:key :modified, :type :string, :required true}
+                                    "initialLanguage" {:key :initial-language
+                                                       :type :string
+                                                       :required true}
+                                    "languages" {:key :languages
+                                                 :type [:array :string]
+                                                 :required true}}}
+   "EditorialVersionPage" {:kind :object
+                           :properties {"items" {:key :items
+                                                 :type [:array [:ref "EditorialVersion"]]
+                                                 :required true}
+                                        "total" {:key :total, :type :integer, :required true}
+                                        "offset" {:key :offset, :type :integer, :required true}
+                                        "limit" {:key :limit, :type :integer, :required true}}}
    "EnhancedLink" {:kind :object
                    :properties {"type" {:key :type
                                         :type [:nullable [:enum ["internal" "external"]]]
@@ -204,6 +692,128 @@
                           "rows" {:key :rows
                                   :type [:array [:array [:nullable :string]]]
                                   :required true}}}
+   "MediaAlias" {:kind :object
+                 :properties {"name" {:key :name, :type :string, :required true}
+                              "maxWidth" {:key :max-width
+                                          :type [:nullable :integer]
+                                          :required true}
+                              "maxHeight" {:key :max-height
+                                           :type [:nullable :integer]
+                                           :required true}
+                              "filters" {:key :filters, :type [:array :string], :required true}}}
+   "MediaAliases" {:kind :object
+                   :properties {"generation" {:key :generation
+                                              :type [:enum ["render" "on-demand"]]
+                                              :required true}
+                                "negotiate" {:key :negotiate, :type :boolean, :required true}
+                                "formats" {:key :formats
+                                           :type [:array [:enum ["webp" "avif"]]]
+                                           :required true}
+                                "aliases" {:key :aliases
+                                           :type [:array [:ref "MediaAlias"]]
+                                           :required true}}}
+   "MediaCrop" {:kind :object
+                :properties {"x" {:key :x, :type :number, :required true}
+                             "y" {:key :y, :type :number, :required true}
+                             "width" {:key :width, :type :number, :required true}
+                             "height" {:key :height, :type :number, :required true}}}
+   "MediaExifEntry" {:kind :object
+                     :properties {"tag" {:key :tag, :type :string, :required true}
+                                  "value" {:key :value, :type :string, :required true}}}
+   "MediaFocalPoint" {:kind :object
+                      :properties {"x" {:key :x, :type :number, :required true}
+                                   "y" {:key :y, :type :number, :required true}}}
+   "MediaFocalPointResult" {:kind :object
+                            :properties {"contentId" {:key :content-id
+                                                      :type :integer
+                                                      :required true}
+                                         "attribute" {:key :attribute
+                                                      :type :string
+                                                      :required true}
+                                         "version" {:key :version, :type :integer, :required true}
+                                         "focalPoint" {:key :focal-point
+                                                       :type [:nullable [:ref "MediaFocalPoint"]]
+                                                       :required true}
+                                         "crop" {:key :crop
+                                                 :type [:nullable [:ref "MediaCrop"]]
+                                                 :required true}}}
+   "MediaImage" {:kind :object
+                 :properties {"contentId" {:key :content-id, :type :integer, :required true}
+                              "attribute" {:key :attribute, :type :string, :required true}
+                              "alternativeText" {:key :alternative-text
+                                                 :type :string
+                                                 :required true}
+                              "original" {:key :original
+                                          :type [:nullable [:ref "MediaVariation"]]
+                                          :required true}
+                              "variations" {:key :variations
+                                            :type [:array [:ref "MediaVariation"]]
+                                            :required true}
+                              "srcset" {:key :srcset, :type :string, :required true}
+                              "focalPoint" {:key :focal-point
+                                            :type [:nullable [:ref "MediaFocalPoint"]]
+                                            :required true}
+                              "crop" {:key :crop
+                                      :type [:nullable [:ref "MediaCrop"]]
+                                      :required true}
+                              "formats" {:key :formats, :type [:array :string], :required true}}}
+   "MediaMetadata" {:kind :object
+                    :properties {"contentId" {:key :content-id, :type :integer, :required true}
+                                 "attribute" {:key :attribute, :type :string, :required true}
+                                 "datatype" {:key :datatype, :type :string, :required true}
+                                 "fileName" {:key :file-name
+                                             :type [:nullable :string]
+                                             :required true}
+                                 "mimeType" {:key :mime-type
+                                             :type [:nullable :string]
+                                             :required true}
+                                 "size" {:key :size, :type [:nullable :integer], :required true}
+                                 "width" {:key :width, :type [:nullable :integer], :required true}
+                                 "height" {:key :height, :type [:nullable :integer], :required true}
+                                 "pageCount" {:key :page-count
+                                              :type [:nullable :integer]
+                                              :required true}
+                                 "exif" {:key :exif
+                                         :type [:array [:ref "MediaExifEntry"]]
+                                         :required true}}}
+   "MediaUpload" {:kind :object
+                  :properties {"uploadId" {:key :upload-id, :type :string, :required true}
+                               "state" {:key :state
+                                        :type [:enum ["signed" "received" "refused" "committed"]]
+                                        :required true}
+                               "contentId" {:key :content-id, :type :integer, :required true}
+                               "version" {:key :version, :type :integer, :required true}
+                               "attribute" {:key :attribute, :type :string, :required true}
+                               "language" {:key :language, :type :string, :required true}
+                               "name" {:key :name, :type :string, :required true}
+                               "type" {:key :type, :type :string, :required true}
+                               "size" {:key :size, :type :integer, :required true}
+                               "bytes" {:key :bytes, :type [:nullable :integer], :required true}
+                               "sha256" {:key :sha256, :type [:nullable :string], :required true}
+                               "reason" {:key :reason, :type [:nullable :string], :required true}
+                               "expires" {:key :expires, :type :string, :required true}}}
+   "MediaUploadSigned" {:kind :object
+                        :properties {"upload" {:key :upload
+                                               :type [:ref "MediaUpload"]
+                                               :required true}
+                                     "url" {:key :url, :type :string, :required true}
+                                     "method" {:key :method, :type [:enum ["PUT"]], :required true}
+                                     "headers" {:key :headers
+                                                :type {:kind :object
+                                                       :properties {}
+                                                       :additional :string}
+                                                :required true}
+                                     "maxBytes" {:key :max-bytes, :type :integer, :required true}}}
+   "MediaVariation" {:kind :object
+                     :properties {"alias" {:key :alias, :type :string, :required true}
+                                  "url" {:key :url, :type :string, :required true}
+                                  "width" {:key :width, :type [:nullable :integer], :required true}
+                                  "height" {:key :height
+                                            :type [:nullable :integer]
+                                            :required true}
+                                  "mimeType" {:key :mime-type
+                                              :type [:nullable :string]
+                                              :required true}}}
    "Metadata" {:kind :object
                :properties {"title" {:key :title, :type [:nullable :string], :required true}
                             "description" {:key :description
@@ -218,6 +828,40 @@
                             "canonicalUrl" {:key :canonical-url
                                             :type [:nullable :string]
                                             :required true}}}
+   "OperationProblem" {:kind :object
+                       :properties {"type" {:key :type, :type :string, :required true}
+                                    "title" {:key :title, :type :string, :required true}
+                                    "status" {:key :status, :type :integer, :required true}
+                                    "detail" {:key :detail
+                                              :type [:nullable :string]
+                                              :required false}
+                                    "code" {:key :code
+                                            :type [:enum
+                                                   ["bad_request"
+                                                    "closed"
+                                                    "conflict"
+                                                    "contract_violation"
+                                                    "disabled"
+                                                    "forbidden"
+                                                    "insufficient_scope"
+                                                    "internal"
+                                                    "invalid"
+                                                    "last_language"
+                                                    "locked"
+                                                    "main_language"
+                                                    "no_messages"
+                                                    "not_a_draft"
+                                                    "not_acceptable"
+                                                    "not_found"
+                                                    "rate_limited"
+                                                    "too_long"
+                                                    "unauthorized"
+                                                    "unavailable"]]
+                                            :required true}
+                                    "requestId" {:key :request-id
+                                                 :type [:nullable :string]
+                                                 :required false}
+                                    "errors" {:key :errors, :type [:array :any], :required false}}}
    "Option" {:kind :object
              :properties {"id" {:key :id, :type [:nullable :integer], :required true}
                           "value" {:key :value, :type [:nullable :string], :required true}
@@ -307,6 +951,15 @@
    "SelectionOption" {:kind :object
                       :properties {"id" {:key :id, :type :integer, :required true}
                                    "name" {:key :name, :type [:nullable :string], :required true}}}
+   "Tag" {:kind :object
+          :properties {"id" {:key :id, :type :integer, :required true}
+                       "keyword" {:key :keyword, :type :string, :required true}
+                       "remoteId" {:key :remote-id, :type [:nullable :string], :required true}
+                       "parentId" {:key :parent-id, :type :integer, :required true}
+                       "mainTagId" {:key :main-tag-id, :type :integer, :required true}
+                       "depth" {:key :depth, :type [:nullable :integer], :required true}
+                       "pathString" {:key :path-string, :type [:nullable :string], :required true}
+                       "languages" {:key :languages, :type [:array :string], :required true}}}
    "Version" {:kind :object
               :properties {"api" {:key :api, :type :integer, :required true}
                            "apiVersions" {:key :api-versions
@@ -346,12 +999,58 @@
 
 (def operations
   "Every operation of the contract, by its kebab-case keyword (getContent is :get-content)."
-  {:list-classes {:operation-id "listClasses"
+  {:access-capabilities {:operation-id "accessCapabilities"
+                         :method :get
+                         :path "/access/capabilities"
+                         :summary "What the requester may do with each node: read, edit, remove, hide, move, locations, create (which classes), translate (which languages)."
+                         :tags ["access"]
+                         :params [{:name "nodeIds"
+                                   :key :node-ids
+                                   :in :query
+                                   :required true
+                                   :type [:array :integer]
+                                   :description ""}
+                                  {:name "If-None-Match"
+                                   :key :if-none-match
+                                   :in :header
+                                   :required false
+                                   :type :string
+                                   :description "The ETag of an answer the client has: 304 when it is still current."}]
+                         :body nil
+                         :success [200]
+                         :response [:ref "AccessCapabilities"]}
+   :access-check {:operation-id "accessCheck"
+                  :method :get
+                  :path "/access/check"
+                  :summary "Whether the requester holds module functions (content/create, shop/buy ...): yes, limited or no."
+                  :tags ["access"]
+                  :params [{:name "functions"
+                            :key :functions
+                            :in :query
+                            :required true
+                            :type [:array :string]
+                            :description "module/function pairs."}
+                           {:name "If-None-Match"
+                            :key :if-none-match
+                            :in :header
+                            :required false
+                            :type :string
+                            :description "The ETag of an answer the client has: 304 when it is still current."}]
+                  :body nil
+                  :success [200]
+                  :response [:ref "AccessChecks"]}
+   :list-classes {:operation-id "listClasses"
                   :method :get
                   :path "/classes"
                   :summary "The content classes of the API and their fields."
                   :tags ["classes"]
-                  :params []
+                  :params [{:name "If-None-Match"
+                            :key :if-none-match
+                            :in :header
+                            :required false
+                            :type :string
+                            :description "The ETag of an answer the client has: 304 when it is still current."}]
+                  :body nil
                   :success [200]
                   :response [:ref "ContentClassList"]}
    :get-class {:operation-id "getClass"
@@ -364,7 +1063,14 @@
                          :in :path
                          :required true
                          :type :string
-                         :description "The class identifier."}]
+                         :description "The class identifier."}
+                        {:name "If-None-Match"
+                         :key :if-none-match
+                         :in :header
+                         :required false
+                         :type :string
+                         :description "The ETag of an answer the client has: 304 when it is still current."}]
+               :body nil
                :success [200]
                :response [:ref "ContentClass"]}
    :get-content-by-remote-id {:operation-id "getContentByRemoteId"
@@ -396,6 +1102,7 @@
                                         :required false
                                         :type :string
                                         :description "The ETag of an answer the client has: 304 when it is still current."}]
+                              :body nil
                               :success [200]
                               :response [:ref "Content"]}
    :get-content {:operation-id "getContent"
@@ -427,8 +1134,699 @@
                            :required false
                            :type :string
                            :description "The ETag of an answer the client has: 304 when it is still current."}]
+                 :body nil
                  :success [200]
                  :response [:ref "Content"]}
+   :editorial-approval-approve {:operation-id "editorialApprovalApprove"
+                                :method :post
+                                :path "/editorial/approvals/{itemId}/approve"
+                                :summary "Approves a waiting approval as one of its approvers; the approval workflow then publishes the version (workflow cronjob)."
+                                :tags ["editorial"]
+                                :params [{:name "itemId"
+                                          :key :item-id
+                                          :in :path
+                                          :required true
+                                          :type :integer
+                                          :description ""}]
+                                :body {:type {:kind :object
+                                              :properties {"comment" {:key :comment
+                                                                      :type :string
+                                                                      :required false}}}
+                                       :required false
+                                       :description ""}
+                                :success [200]
+                                :response [:ref "EditorialInboxItem"]}
+   :editorial-approval-comment {:operation-id "editorialApprovalComment"
+                                :method :post
+                                :path "/editorial/approvals/{itemId}/comments"
+                                :summary "Adds a comment to a collaboration item the requester takes part in, while it is open or waiting (as the approval page)."
+                                :tags ["editorial"]
+                                :params [{:name "itemId"
+                                          :key :item-id
+                                          :in :path
+                                          :required true
+                                          :type :integer
+                                          :description ""}]
+                                :body {:type {:kind :object
+                                              :properties {"text" {:key :text
+                                                                   :type :string
+                                                                   :required true}}}
+                                       :required true
+                                       :description ""}
+                                :success [200]
+                                :response [:ref "EditorialInboxItem"]}
+   :editorial-approval-reject {:operation-id "editorialApprovalReject"
+                               :method :post
+                               :path "/editorial/approvals/{itemId}/reject"
+                               :summary "Rejects a waiting approval as one of its approvers."
+                               :tags ["editorial"]
+                               :params [{:name "itemId"
+                                         :key :item-id
+                                         :in :path
+                                         :required true
+                                         :type :integer
+                                         :description ""}]
+                               :body {:type {:kind :object
+                                             :properties {"comment" {:key :comment
+                                                                     :type :string
+                                                                     :required false}}}
+                                      :required false
+                                      :description ""}
+                               :success [200]
+                               :response [:ref "EditorialInboxItem"]}
+   :editorial-capabilities {:operation-id "editorialCapabilities"
+                            :method :get
+                            :path "/editorial/capabilities"
+                            :summary "What a client needs to know before it edits: settings, upload limit, languages."
+                            :tags ["editorial"]
+                            :params [{:name "If-None-Match"
+                                      :key :if-none-match
+                                      :in :header
+                                      :required false
+                                      :type :string
+                                      :description "The ETag of an answer the client has: 304 when it is still current."}]
+                            :body nil
+                            :success [200]
+                            :response [:ref "EditorialCapabilities"]}
+   :editorial-content-create {:operation-id "editorialContentCreate"
+                              :method :post
+                              :path "/editorial/content"
+                              :summary "Creates content below a location (GraphQL createContent), a draft unless publish is true."
+                              :tags ["editorial"]
+                              :params []
+                              :body {:type {:kind :object
+                                            :properties {"parentNodeId" {:key :parent-node-id
+                                                                         :type :integer
+                                                                         :required true}
+                                                         "classIdentifier" {:key :class-identifier
+                                                                            :type :string
+                                                                            :required true}
+                                                         "fields" {:key :fields
+                                                                   :type [:array
+                                                                          [:ref "EditorialField"]]
+                                                                   :required true}
+                                                         "language" {:key :language
+                                                                     :type :string
+                                                                     :required false}
+                                                         "remoteId" {:key :remote-id
+                                                                     :type :string
+                                                                     :required false}
+                                                         "publish" {:key :publish
+                                                                    :type :boolean
+                                                                    :required false}}}
+                                     :required true
+                                     :description ""}
+                              :success [200]
+                              :response [:ref "EditorialContentResult"]}
+   :editorial-inbox {:operation-id "editorialInbox"
+                     :method :get
+                     :path "/editorial/inbox"
+                     :summary "The collaboration inbox of the requester: approvals and other items, newest first."
+                     :tags ["editorial"]
+                     :params [{:name "status"
+                               :key :status
+                               :in :query
+                               :required false
+                               :type [:enum ["all" "waiting" "approved" "denied" "open" "closed"]]
+                               :description ""}
+                              {:name "role"
+                               :key :role
+                               :in :query
+                               :required false
+                               :type [:enum ["all" "approver" "author"]]
+                               :description ""}
+                              {:name "type"
+                               :key :type
+                               :in :query
+                               :required false
+                               :type :string
+                               :description "A collaboration type (ezapprove ...)."}
+                              {:name "limit"
+                               :key :limit
+                               :in :query
+                               :required false
+                               :type :integer
+                               :description ""}
+                              {:name "offset"
+                               :key :offset
+                               :in :query
+                               :required false
+                               :type :integer
+                               :description ""}
+                              {:name "If-None-Match"
+                               :key :if-none-match
+                               :in :header
+                               :required false
+                               :type :string
+                               :description "The ETag of an answer the client has: 304 when it is still current."}]
+                     :body nil
+                     :success [200]
+                     :response [:ref "EditorialInbox"]}
+   :editorial-location-remove {:operation-id "editorialLocationRemove"
+                               :method :delete
+                               :path "/editorial/locations/{nodeId}"
+                               :summary "Removes a location, to the trash by default (GraphQL deleteContent)."
+                               :tags ["editorial"]
+                               :params [{:name "nodeId"
+                                         :key :node-id
+                                         :in :path
+                                         :required true
+                                         :type :integer
+                                         :description ""}]
+                               :body {:type {:kind :object
+                                             :properties {"moveToTrash" {:key :move-to-trash
+                                                                         :type :boolean
+                                                                         :required false}}}
+                                      :required false
+                                      :description ""}
+                               :success [200]
+                               :response [:ref "EditorialContentResult"]}
+   :editorial-location-hide {:operation-id "editorialLocationHide"
+                             :method :post
+                             :path "/editorial/locations/{nodeId}/hide"
+                             :summary "Hides a location and what is below it (GraphQL hideContent)."
+                             :tags ["editorial"]
+                             :params [{:name "nodeId"
+                                       :key :node-id
+                                       :in :path
+                                       :required true
+                                       :type :integer
+                                       :description ""}]
+                             :body nil
+                             :success [200]
+                             :response [:ref "EditorialContentResult"]}
+   :editorial-location-move {:operation-id "editorialLocationMove"
+                             :method :post
+                             :path "/editorial/locations/{nodeId}/move"
+                             :summary "Moves a location below another (GraphQL moveContent)."
+                             :tags ["editorial"]
+                             :params [{:name "nodeId"
+                                       :key :node-id
+                                       :in :path
+                                       :required true
+                                       :type :integer
+                                       :description ""}]
+                             :body {:type {:kind :object
+                                           :properties {"newParentNodeId" {:key :new-parent-node-id
+                                                                           :type :integer
+                                                                           :required true}}}
+                                    :required true
+                                    :description ""}
+                             :success [200]
+                             :response [:ref "EditorialContentResult"]}
+   :editorial-location-reveal {:operation-id "editorialLocationReveal"
+                               :method :post
+                               :path "/editorial/locations/{nodeId}/reveal"
+                               :summary "Reveals a hidden location (GraphQL revealContent)."
+                               :tags ["editorial"]
+                               :params [{:name "nodeId"
+                                         :key :node-id
+                                         :in :path
+                                         :required true
+                                         :type :integer
+                                         :description ""}]
+                               :body nil
+                               :success [200]
+                               :response [:ref "EditorialContentResult"]}
+   :editorial-my-drafts {:operation-id "editorialMyDrafts"
+                         :method :get
+                         :path "/editorial/my-drafts"
+                         :summary "The drafts of the requester, newest first (content/draft)."
+                         :tags ["editorial"]
+                         :params [{:name "limit"
+                                   :key :limit
+                                   :in :query
+                                   :required false
+                                   :type :integer
+                                   :description ""}
+                                  {:name "offset"
+                                   :key :offset
+                                   :in :query
+                                   :required false
+                                   :type :integer
+                                   :description ""}
+                                  {:name "If-None-Match"
+                                   :key :if-none-match
+                                   :in :header
+                                   :required false
+                                   :type :string
+                                   :description "The ETag of an answer the client has: 304 when it is still current."}]
+                         :body nil
+                         :success [200]
+                         :response [:ref "EditorialMyDraftPage"]}
+   :editorial-diff {:operation-id "editorialDiff"
+                    :method :get
+                    :path "/editorial/objects/{objectId}/diff"
+                    :summary "The field-wise difference of two versions of an object."
+                    :tags ["editorial"]
+                    :params [{:name "objectId"
+                              :key :object-id
+                              :in :path
+                              :required true
+                              :type :integer
+                              :description ""}
+                             {:name "from"
+                              :key :from
+                              :in :query
+                              :required true
+                              :type :integer
+                              :description ""}
+                             {:name "to"
+                              :key :to
+                              :in :query
+                              :required false
+                              :type :integer
+                              :description "Default: the current version."}
+                             {:name "language"
+                              :key :language
+                              :in :query
+                              :required false
+                              :type :string
+                              :description "Default: the object's main language."}
+                             {:name "If-None-Match"
+                              :key :if-none-match
+                              :in :header
+                              :required false
+                              :type :string
+                              :description "The ETag of an answer the client has: 304 when it is still current."}]
+                    :body nil
+                    :success [200]
+                    :response [:ref "EditorialDiff"]}
+   :editorial-drafts-create {:operation-id "editorialDraftsCreate"
+                             :method :post
+                             :path "/editorial/objects/{objectId}/drafts"
+                             :summary "Creates a draft of an object, from the current or a given version, in a language."
+                             :tags ["editorial"]
+                             :params [{:name "objectId"
+                                       :key :object-id
+                                       :in :path
+                                       :required true
+                                       :type :integer
+                                       :description ""}]
+                             :body {:type {:kind :object
+                                           :properties {"fromVersion" {:key :from-version
+                                                                       :type :integer
+                                                                       :required false}
+                                                        "language" {:key :language
+                                                                    :type :string
+                                                                    :required false}}}
+                                    :required false
+                                    :description ""}
+                             :success [200]
+                             :response [:ref "EditorialVersion"]}
+   :editorial-editing {:operation-id "editorialEditing"
+                       :method :get
+                       :path "/editorial/objects/{objectId}/editing"
+                       :summary "Who is editing an object: its drafts changed in the last hour, by version, language and author id."
+                       :tags ["editorial"]
+                       :params [{:name "objectId"
+                                 :key :object-id
+                                 :in :path
+                                 :required true
+                                 :type :integer
+                                 :description ""}
+                                {:name "If-None-Match"
+                                 :key :if-none-match
+                                 :in :header
+                                 :required false
+                                 :type :string
+                                 :description "The ETag of an answer the client has: 304 when it is still current."}]
+                       :body nil
+                       :success [200]
+                       :response [:ref "EditorialEditing"]}
+   :editorial-location-add {:operation-id "editorialLocationAdd"
+                            :method :post
+                            :path "/editorial/objects/{objectId}/locations"
+                            :summary "Places content at one more location (GraphQL addLocation)."
+                            :tags ["editorial"]
+                            :params [{:name "objectId"
+                                      :key :object-id
+                                      :in :path
+                                      :required true
+                                      :type :integer
+                                      :description ""}]
+                            :body {:type {:kind :object
+                                          :properties {"parentNodeId" {:key :parent-node-id
+                                                                       :type :integer
+                                                                       :required true}}}
+                                   :required true
+                                   :description ""}
+                            :success [200]
+                            :response [:ref "EditorialContentResult"]}
+   :editorial-lock-acquire {:operation-id "editorialLockAcquire"
+                            :method :post
+                            :path "/editorial/objects/{objectId}/lock"
+                            :summary "Takes the edit lock of an object in a language, or extends one's own; 409 locked while another user holds it."
+                            :tags ["editorial"]
+                            :params [{:name "objectId"
+                                      :key :object-id
+                                      :in :path
+                                      :required true
+                                      :type :integer
+                                      :description ""}]
+                            :body {:type {:kind :object
+                                          :properties {"language" {:key :language
+                                                                   :type :string
+                                                                   :required false}}}
+                                   :required false
+                                   :description ""}
+                            :success [200]
+                            :response [:ref "EditorialLock"]}
+   :editorial-lock-get {:operation-id "editorialLockGet"
+                        :method :get
+                        :path "/editorial/objects/{objectId}/lock"
+                        :summary "Who holds an object in a language for editing, since when and until when."
+                        :tags ["editorial"]
+                        :params [{:name "objectId"
+                                  :key :object-id
+                                  :in :path
+                                  :required true
+                                  :type :integer
+                                  :description ""}
+                                 {:name "language"
+                                  :key :language
+                                  :in :query
+                                  :required false
+                                  :type :string
+                                  :description "Default: the object's main language."}
+                                 {:name "If-None-Match"
+                                  :key :if-none-match
+                                  :in :header
+                                  :required false
+                                  :type :string
+                                  :description "The ETag of an answer the client has: 304 when it is still current."}]
+                        :body nil
+                        :success [200]
+                        :response [:ref "EditorialLock"]}
+   :editorial-lock-force-release {:operation-id "editorialLockForceRelease"
+                                  :method :post
+                                  :path "/editorial/objects/{objectId}/lock/force-release"
+                                  :summary "Breaks the edit lock of another user (content/unlock); the break is audited and its holder told at the next store."
+                                  :tags ["editorial"]
+                                  :params [{:name "objectId"
+                                            :key :object-id
+                                            :in :path
+                                            :required true
+                                            :type :integer
+                                            :description ""}]
+                                  :body {:type {:kind :object
+                                                :properties {"language" {:key :language
+                                                                         :type :string
+                                                                         :required false}}}
+                                         :required false
+                                         :description ""}
+                                  :success [200]
+                                  :response [:ref "EditorialLock"]}
+   :editorial-lock-release {:operation-id "editorialLockRelease"
+                            :method :post
+                            :path "/editorial/objects/{objectId}/lock/release"
+                            :summary "Gives back one's own edit lock of an object in a language."
+                            :tags ["editorial"]
+                            :params [{:name "objectId"
+                                      :key :object-id
+                                      :in :path
+                                      :required true
+                                      :type :integer
+                                      :description ""}]
+                            :body {:type {:kind :object
+                                          :properties {"language" {:key :language
+                                                                   :type :string
+                                                                   :required false}}}
+                                   :required false
+                                   :description ""}
+                            :success [200]
+                            :response [:ref "EditorialLock"]}
+   :editorial-schedule {:operation-id "editorialSchedule"
+                        :method :get
+                        :path "/editorial/objects/{objectId}/schedule"
+                        :summary "When an object is to be published and taken down, and whether its class can be scheduled."
+                        :tags ["editorial"]
+                        :params [{:name "objectId"
+                                  :key :object-id
+                                  :in :path
+                                  :required true
+                                  :type :integer
+                                  :description ""}
+                                 {:name "If-None-Match"
+                                  :key :if-none-match
+                                  :in :header
+                                  :required false
+                                  :type :string
+                                  :description "The ETag of an answer the client has: 304 when it is still current."}]
+                        :body nil
+                        :success [200]
+                        :response [:ref "EditorialSchedule"]}
+   :editorial-translation-add {:operation-id "editorialTranslationAdd"
+                               :method :post
+                               :path "/editorial/objects/{objectId}/translations/{language}"
+                               :summary "Adds a translation copied from the main language, with these fields (GraphQL translateContent)."
+                               :tags ["editorial"]
+                               :params [{:name "objectId"
+                                         :key :object-id
+                                         :in :path
+                                         :required true
+                                         :type :integer
+                                         :description ""}
+                                        {:name "language"
+                                         :key :language
+                                         :in :path
+                                         :required true
+                                         :type :string
+                                         :description ""}]
+                               :body {:type {:kind :object
+                                             :properties {"fields" {:key :fields
+                                                                    :type [:array
+                                                                           [:ref "EditorialField"]]
+                                                                    :required false}
+                                                          "publish" {:key :publish
+                                                                     :type :boolean
+                                                                     :required false}}}
+                                      :required false
+                                      :description ""}
+                               :success [200]
+                               :response [:ref "EditorialContentResult"]}
+   :editorial-translation-remove {:operation-id "editorialTranslationRemove"
+                                  :method :delete
+                                  :path "/editorial/objects/{objectId}/translations/{language}"
+                                  :summary "Removes a translation (content/removetranslation); never the main or the last language."
+                                  :tags ["editorial"]
+                                  :params [{:name "objectId"
+                                            :key :object-id
+                                            :in :path
+                                            :required true
+                                            :type :integer
+                                            :description ""}
+                                           {:name "language"
+                                            :key :language
+                                            :in :path
+                                            :required true
+                                            :type :string
+                                            :description ""}]
+                                  :body nil
+                                  :success [200]
+                                  :response [:ref "EditorialContentResult"]}
+   :editorial-versions {:operation-id "editorialVersions"
+                        :method :get
+                        :path "/editorial/objects/{objectId}/versions"
+                        :summary "The versions of an object the requester may read, newest first."
+                        :tags ["editorial"]
+                        :params [{:name "objectId"
+                                  :key :object-id
+                                  :in :path
+                                  :required true
+                                  :type :integer
+                                  :description ""}
+                                 {:name "status"
+                                  :key :status
+                                  :in :query
+                                  :required false
+                                  :type [:enum
+                                         ["all"
+                                          "draft"
+                                          "published"
+                                          "pending"
+                                          "archived"
+                                          "rejected"
+                                          "internal_draft"]]
+                                  :description ""}
+                                 {:name "limit"
+                                  :key :limit
+                                  :in :query
+                                  :required false
+                                  :type :integer
+                                  :description ""}
+                                 {:name "offset"
+                                  :key :offset
+                                  :in :query
+                                  :required false
+                                  :type :integer
+                                  :description ""}
+                                 {:name "If-None-Match"
+                                  :key :if-none-match
+                                  :in :header
+                                  :required false
+                                  :type :string
+                                  :description "The ETag of an answer the client has: 304 when it is still current."}]
+                        :body nil
+                        :success [200]
+                        :response [:ref "EditorialVersionPage"]}
+   :editorial-version {:operation-id "editorialVersion"
+                       :method :get
+                       :path "/editorial/objects/{objectId}/versions/{version}"
+                       :summary "One version of an object."
+                       :tags ["editorial"]
+                       :params [{:name "objectId"
+                                 :key :object-id
+                                 :in :path
+                                 :required true
+                                 :type :integer
+                                 :description ""}
+                                {:name "version"
+                                 :key :version
+                                 :in :path
+                                 :required true
+                                 :type :integer
+                                 :description ""}
+                                {:name "If-None-Match"
+                                 :key :if-none-match
+                                 :in :header
+                                 :required false
+                                 :type :string
+                                 :description "The ETag of an answer the client has: 304 when it is still current."}]
+                       :body nil
+                       :success [200]
+                       :response [:ref "EditorialVersion"]}
+   :editorial-drafts-discard {:operation-id "editorialDraftsDiscard"
+                              :method :post
+                              :path "/editorial/objects/{objectId}/versions/{version}/discard"
+                              :summary "Discards a draft the requester may remove."
+                              :tags ["editorial"]
+                              :params [{:name "objectId"
+                                        :key :object-id
+                                        :in :path
+                                        :required true
+                                        :type :integer
+                                        :description ""}
+                                       {:name "version"
+                                        :key :version
+                                        :in :path
+                                        :required true
+                                        :type :integer
+                                        :description ""}]
+                              :body nil
+                              :success [200]
+                              :response [:ref "EditorialVersion"]}
+   :editorial-drafts-form {:operation-id "editorialDraftsForm"
+                           :method :get
+                           :path "/editorial/objects/{objectId}/versions/{version}/form"
+                           :summary "What the edit form of a draft of the requester shows (content/edit/edit.tpl): the object, its class, the language, the fields with their datatype and stored value, and the session's form token. The form posts to content/edit."
+                           :tags ["editorial"]
+                           :params [{:name "objectId"
+                                     :key :object-id
+                                     :in :path
+                                     :required true
+                                     :type :integer
+                                     :description ""}
+                                    {:name "version"
+                                     :key :version
+                                     :in :path
+                                     :required true
+                                     :type :integer
+                                     :description ""}
+                                    {:name "language"
+                                     :key :language
+                                     :in :query
+                                     :required false
+                                     :type :string
+                                     :description "Default: the draft's initial language."}
+                                    {:name "If-None-Match"
+                                     :key :if-none-match
+                                     :in :header
+                                     :required false
+                                     :type :string
+                                     :description "The ETag of an answer the client has: 304 when it is still current."}]
+                           :body nil
+                           :success [200]
+                           :response [:ref "EditorialForm"]}
+   :editorial-preview-token {:operation-id "editorialPreviewToken"
+                             :method :post
+                             :path "/editorial/objects/{objectId}/versions/{version}/preview-token"
+                             :summary "A short-lived token to read a version with preview(token:) (GraphQL createPreviewToken)."
+                             :tags ["editorial"]
+                             :params [{:name "objectId"
+                                       :key :object-id
+                                       :in :path
+                                       :required true
+                                       :type :integer
+                                       :description ""}
+                                      {:name "version"
+                                       :key :version
+                                       :in :path
+                                       :required true
+                                       :type :integer
+                                       :description ""}]
+                             :body {:type {:kind :object
+                                           :properties {"language" {:key :language
+                                                                    :type :string
+                                                                    :required false}
+                                                        "ttl" {:key :ttl
+                                                               :type :integer
+                                                               :required false}}}
+                                    :required false
+                                    :description ""}
+                             :success [200]
+                             :response [:ref "EditorialPreviewToken"]}
+   :editorial-drafts-publish {:operation-id "editorialDraftsPublish"
+                              :method :post
+                              :path "/editorial/objects/{objectId}/versions/{version}/publish"
+                              :summary "Publishes a draft of the requester through content/publish (its workflows, an approval or a wait-until-date event, apply)."
+                              :tags ["editorial"]
+                              :params [{:name "objectId"
+                                        :key :object-id
+                                        :in :path
+                                        :required true
+                                        :type :integer
+                                        :description ""}
+                                       {:name "version"
+                                        :key :version
+                                        :in :path
+                                        :required true
+                                        :type :integer
+                                        :description ""}]
+                              :body nil
+                              :success [200]
+                              :response [:ref "EditorialScheduleResult"]}
+   :editorial-schedule-set {:operation-id "editorialScheduleSet"
+                            :method :post
+                            :path "/editorial/objects/{objectId}/versions/{version}/schedule"
+                            :summary "Writes the publish and take-down dates into a draft of the requester, and publishes it to wait for the date when asked."
+                            :tags ["editorial"]
+                            :params [{:name "objectId"
+                                      :key :object-id
+                                      :in :path
+                                      :required true
+                                      :type :integer
+                                      :description ""}
+                                     {:name "version"
+                                      :key :version
+                                      :in :path
+                                      :required true
+                                      :type :integer
+                                      :description ""}]
+                            :body {:type {:kind :object
+                                          :properties {"publishAt" {:key :publish-at
+                                                                    :type [:nullable :date-time]
+                                                                    :required false}
+                                                       "takeDownAt" {:key :take-down-at
+                                                                     :type [:nullable :date-time]
+                                                                     :required false}
+                                                       "publish" {:key :publish
+                                                                  :type :boolean
+                                                                  :required false}}}
+                                   :required false
+                                   :description ""}
+                            :success [200]
+                            :response [:ref "EditorialScheduleResult"]}
    :get-location {:operation-id "getLocation"
                   :method :get
                   :path "/locations/{locationId}"
@@ -458,6 +1856,7 @@
                             :required false
                             :type :string
                             :description "The ETag of an answer the client has: 304 when it is still current."}]
+                  :body nil
                   :success [200]
                   :response [:ref "Content"]}
    :list-children {:operation-id "listChildren"
@@ -534,15 +1933,216 @@
                              :in :query
                              :required false
                              :type :integer
-                             :description "How deep (default 1: the children)."}]
+                             :description "How deep (default 1: the children)."}
+                            {:name "If-None-Match"
+                             :key :if-none-match
+                             :in :header
+                             :required false
+                             :type :string
+                             :description "The ETag of an answer the client has: 304 when it is still current."}]
+                   :body nil
                    :success [200]
                    :response [:ref "ContentPage"]}
+   :media-aliases {:operation-id "mediaAliases"
+                   :method :get
+                   :path "/media/aliases"
+                   :summary "The image aliases of the site: sizes, filters and the formats it negotiates."
+                   :tags ["media"]
+                   :params [{:name "If-None-Match"
+                             :key :if-none-match
+                             :in :header
+                             :required false
+                             :type :string
+                             :description "The ETag of an answer the client has: 304 when it is still current."}]
+                   :body nil
+                   :success [200]
+                   :response [:ref "MediaAliases"]}
+   :media-metadata {:operation-id "mediaMetadata"
+                    :method :get
+                    :path "/media/files/{contentId}/{attribute}"
+                    :summary "An image or file field: name, type, size, dimensions, PDF pages and EXIF without position."
+                    :tags ["media"]
+                    :params [{:name "contentId"
+                              :key :content-id
+                              :in :path
+                              :required true
+                              :type :integer
+                              :description ""}
+                             {:name "attribute"
+                              :key :attribute
+                              :in :path
+                              :required true
+                              :type :string
+                              :description ""}
+                             {:name "language"
+                              :key :language
+                              :in :query
+                              :required false
+                              :type :string
+                              :description ""}
+                             {:name "If-None-Match"
+                              :key :if-none-match
+                              :in :header
+                              :required false
+                              :type :string
+                              :description "The ETag of an answer the client has: 304 when it is still current."}]
+                    :body nil
+                    :success [200]
+                    :response [:ref "MediaMetadata"]}
+   :media-image {:operation-id "mediaImage"
+                 :method :get
+                 :path "/media/images/{contentId}/{attribute}"
+                 :summary "An image field: its variations, a srcset, the focal point and crop, the alternative text."
+                 :tags ["media"]
+                 :params [{:name "contentId"
+                           :key :content-id
+                           :in :path
+                           :required true
+                           :type :integer
+                           :description ""}
+                          {:name "attribute"
+                           :key :attribute
+                           :in :path
+                           :required true
+                           :type :string
+                           :description ""}
+                          {:name "language"
+                           :key :language
+                           :in :query
+                           :required false
+                           :type :string
+                           :description ""}
+                          {:name "aliases"
+                           :key :aliases
+                           :in :query
+                           :required false
+                           :type [:array :string]
+                           :description "The aliases to answer (default: every alias of AliasList[])."}
+                          {:name "If-None-Match"
+                           :key :if-none-match
+                           :in :header
+                           :required false
+                           :type :string
+                           :description "The ETag of an answer the client has: 304 when it is still current."}]
+                 :body nil
+                 :success [200]
+                 :response [:ref "MediaImage"]}
+   :media-focal-point-set {:operation-id "mediaFocalPointSet"
+                           :method :post
+                           :path "/media/images/{contentId}/{attribute}/focal-point"
+                           :summary "Sets (or removes, with null) the focal point and the crop rectangle of an image field in a draft of the requester."
+                           :tags ["media"]
+                           :params [{:name "contentId"
+                                     :key :content-id
+                                     :in :path
+                                     :required true
+                                     :type :integer
+                                     :description ""}
+                                    {:name "attribute"
+                                     :key :attribute
+                                     :in :path
+                                     :required true
+                                     :type :string
+                                     :description ""}]
+                           :body {:type {:kind :object
+                                         :properties {"version" {:key :version
+                                                                 :type :integer
+                                                                 :required true}
+                                                      "language" {:key :language
+                                                                  :type :string
+                                                                  :required false}
+                                                      "focalPoint" {:key :focal-point
+                                                                    :type [:nullable
+                                                                           [:ref "MediaFocalPoint"]]
+                                                                    :required true}
+                                                      "crop" {:key :crop
+                                                              :type [:nullable [:ref "MediaCrop"]]
+                                                              :required false}}}
+                                  :required true
+                                  :description ""}
+                           :success [200]
+                           :response [:ref "MediaFocalPointResult"]}
+   :media-upload-sign {:operation-id "mediaUploadSign"
+                       :method :post
+                       :path "/media/uploads"
+                       :summary "A short-lived signed address to send one file to, for a file field of a draft of the requester."
+                       :tags ["media"]
+                       :params []
+                       :body {:type {:kind :object
+                                     :properties {"contentId" {:key :content-id
+                                                               :type :integer
+                                                               :required true}
+                                                  "version" {:key :version
+                                                             :type :integer
+                                                             :required true}
+                                                  "attribute" {:key :attribute
+                                                               :type :string
+                                                               :required true}
+                                                  "language" {:key :language
+                                                              :type :string
+                                                              :required false}
+                                                  "name" {:key :name, :type :string, :required true}
+                                                  "type" {:key :type
+                                                          :type :string
+                                                          :required false}
+                                                  "size" {:key :size
+                                                          :type :integer
+                                                          :required true}}}
+                              :required true
+                              :description ""}
+                       :success [200]
+                       :response [:ref "MediaUploadSigned"]}
+   :media-upload-status {:operation-id "mediaUploadStatus"
+                         :method :get
+                         :path "/media/uploads/{uploadId}"
+                         :summary "An upload of the requester: received, refused with the reason, committed."
+                         :tags ["media"]
+                         :params [{:name "uploadId"
+                                   :key :upload-id
+                                   :in :path
+                                   :required true
+                                   :type :string
+                                   :description ""}
+                                  {:name "If-None-Match"
+                                   :key :if-none-match
+                                   :in :header
+                                   :required false
+                                   :type :string
+                                   :description "The ETag of an answer the client has: 304 when it is still current."}]
+                         :body nil
+                         :success [200]
+                         :response [:ref "MediaUpload"]}
+   :media-upload-commit {:operation-id "mediaUploadCommit"
+                         :method :post
+                         :path "/media/uploads/{uploadId}/commit"
+                         :summary "Writes a received and checked upload into its field of the draft (the draft is not published)."
+                         :tags ["media"]
+                         :params [{:name "uploadId"
+                                   :key :upload-id
+                                   :in :path
+                                   :required true
+                                   :type :string
+                                   :description ""}]
+                         :body {:type {:kind :object
+                                       :properties {"text" {:key :text
+                                                            :type :string
+                                                            :required false}}}
+                                :required false
+                                :description ""}
+                         :success [200]
+                         :response [:ref "MediaUpload"]}
    :get-open-api-document {:operation-id "getOpenApiDocument"
                            :method :get
                            :path "/openapi.json"
                            :summary "This document (also at /api/openapi.json)."
                            :tags ["contract"]
-                           :params []
+                           :params [{:name "If-None-Match"
+                                     :key :if-none-match
+                                     :in :header
+                                     :required false
+                                     :type :string
+                                     :description "The ETag of an answer the client has: 304 when it is still current."}]
+                           :body nil
                            :success [200]
                            :response :any}
    :resolve-path {:operation-id "resolvePath"
@@ -550,12 +2150,18 @@
                   :path "/resolve"
                   :summary "The content at a URL alias of the site (/about/company)."
                   :tags ["content"]
-                  :params [{:name "path"
-                            :key :path
+                  :params [{:name "urlAlias"
+                            :key :url-alias
                             :in :query
-                            :required true
+                            :required false
                             :type :string
                             :description "The URL alias; / is the root of the siteaccess."}
+                           {:name "path"
+                            :key :path
+                            :in :query
+                            :required false
+                            :type :string
+                            :description "Deprecated since 6.0.15, use urlAlias: the URL alias; urlAlias wins when both are sent."}
                            {:name "lang"
                             :key :lang
                             :in :query
@@ -574,6 +2180,7 @@
                             :required false
                             :type :string
                             :description "The ETag of an answer the client has: 304 when it is still current."}]
+                  :body nil
                   :success [200]
                   :response [:ref "Content"]}
    :search {:operation-id "search"
@@ -628,7 +2235,14 @@
                       :in :query
                       :required false
                       :type :string
-                      :description "The nextCursor of the page before (instead of offset)."}]
+                      :description "The nextCursor of the page before (instead of offset)."}
+                     {:name "If-None-Match"
+                      :key :if-none-match
+                      :in :header
+                      :required false
+                      :type :string
+                      :description "The ETag of an answer the client has: 304 when it is still current."}]
+            :body nil
             :success [200]
             :response [:ref "ContentPage"]}
    :get-version {:operation-id "getVersion"
@@ -636,6 +2250,12 @@
                  :path "/version"
                  :summary "The API version, the kernel version and the schema hashes."
                  :tags ["contract"]
-                 :params []
+                 :params [{:name "If-None-Match"
+                           :key :if-none-match
+                           :in :header
+                           :required false
+                           :type :string
+                           :description "The ETag of an answer the client has: 304 when it is still current."}]
+                 :body nil
                  :success [200]
                  :response [:ref "Version"]}})

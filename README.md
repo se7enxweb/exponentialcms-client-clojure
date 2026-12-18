@@ -2,8 +2,10 @@
 
 The Clojure client of the [Exponential](https://github.com/se7enxweb/exponential) content REST API
 (`/api/content/v1`), generated from the kernel's headless contract: the OpenAPI 3.1 document every installation serves
-at `/api/openapi.json` and the kernel keeps as `share/api/exponential-core.openapi.json` (copied to `schema/`, with
-its source commit and schema hash in `schema/SOURCE.json`).
+at `/api/openapi.json` and the kernel keeps as `share/api/exponential-core.openapi.json`, the read API with the
+editorial, media and access feature sets (copied to `schema/`, with its source commit and schema hash in
+`schema/SOURCE.json`). `CONTRACT=extended scripts/sync-contract.sh` and `CONTRACT=extended scripts/generate.sh` take
+the kernel's extended document of every feature set instead.
 
 Data in, data out: a client is a map, an operation is a keyword, its parameters are one map, and an answer is plain
 Clojure maps and vectors, with the headers of the answer as its metadata. Requests go through
@@ -21,14 +23,14 @@ and opens a pull request.
 deps.edn:
 
 ```clojure
-earth.exponential/exponentialcms-client-clojure {:mvn/version "0.0.1"}
+earth.exponential/exponentialcms-client-clojure {:mvn/version "0.0.2"}
 ```
 
-Leiningen: `[earth.exponential/exponentialcms-client-clojure "0.0.1"]`. Until the library is on
+Leiningen: `[earth.exponential/exponentialcms-client-clojure "0.0.2"]`. Until the library is on
 [Clojars](https://clojars.org/earth.exponential/exponentialcms-client-clojure), take it from git:
 
 ```clojure
-io.github.se7enxweb/exponentialcms-client-clojure {:git/tag "v0.0.1" :git/sha "<the commit of the tag>"}
+io.github.se7enxweb/exponentialcms-client-clojure {:git/tag "v0.0.2" :git/sha "<the commit of the tag>"}
 ```
 
 Clojure 1.11 or later on JDK 11 or later. CI tests Clojure 1.11 and 1.12 on JDK 11, 17, 21 and 25.
@@ -62,6 +64,12 @@ Clojure 1.11 or later on JDK 11 or later. CI tests Clojure 1.11 and 1.12 on JDK 
   `exponentialcms.contract/operations` has every operation (method, path, parameters, the type it answers) and
   `exponentialcms.contract/schemas` every schema; `(exp/request-for client :get-content {:content-id 57})` is the
   request without sending it.
+- GET, POST, PUT, PATCH and DELETE: a JSON request body is a map with the kebab-case keywords of its schema, after
+  the required parameters (`:body` of the options when it is optional), sent as `application/json` with the names of
+  the contract: `(api/editorial-location-move client 59 {:new-parent-node-id 2})`. A list parameter is a vector,
+  sent comma separated: `(api/access-check client ["content/read" "content/edit"])`.
+- `(exp/resolve-alias client "/About-us")` sends the address as `urlAlias` and as the deprecated `path`: current
+  kernels take `urlAlias`, older ones require `path`.
 - An answer is data: the properties the contract names become kebab-case keywords (`remoteId` is `:remote-id`), every
   other key stays the string the API sent: the attribute identifiers of `:fields` (`(get-in content [:fields
   "title"])`) and properties a newer installation adds. Enum values and dates stay the strings of the API;
@@ -251,7 +259,7 @@ Every client, integration, library and tool with its registry, version and statu
 
 ## Versions
 
-The first version is 0.0.1 (`VERSION`, and `exp/version`). A version is a tag `v<version>` on `main`; a published
+The first version was 0.0.1; the current one is in `VERSION` (and `exp/version`). A version is a tag `v<version>` on `main`; a published
 version is never changed or replaced. The supported Clojure (1.11) and JDK (11) only move up in a new version.
 
 ## Licensing

@@ -7,11 +7,11 @@
 
 (def schema-hash
   "The schema hash of the contract this client was generated from (X-Exponential-Schema)."
-  "32822b8b68a6")
+  "07edff7616e8")
 
 (def api-version
   "info.version of the contract."
-  "1.0.0+32822b8b68a6")
+  "1.0.0+07edff7616e8")
 
 (def api-title
   "info.title of the contract."
@@ -861,7 +861,10 @@
                                     "requestId" {:key :request-id
                                                  :type [:nullable :string]
                                                  :required false}
-                                    "errors" {:key :errors, :type [:array :any], :required false}}}
+                                    "errors" {:key :errors, :type [:array :any], :required false}
+                                    "currentVersion" {:key :current-version
+                                                      :type :integer
+                                                      :required false}}}
    "Option" {:kind :object
              :properties {"id" {:key :id, :type [:nullable :integer], :required true}
                           "value" {:key :value, :type [:nullable :string], :required true}
@@ -1422,7 +1425,13 @@
                                        :in :path
                                        :required true
                                        :type :integer
-                                       :description ""}]
+                                       :description ""}
+                                      {:name "If-Match"
+                                       :key :if-match
+                                       :in :header
+                                       :required false
+                                       :type :string
+                                       :description "The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked."}]
                              :body {:type {:kind :object
                                            :properties {"fromVersion" {:key :from-version
                                                                        :type :integer
@@ -1670,6 +1679,41 @@
                         :body nil
                         :success [200]
                         :response [:ref "EditorialVersionPage"]}
+   :editorial-drafts-update {:operation-id "editorialDraftsUpdate"
+                             :method :patch
+                             :path "/editorial/objects/{objectId}/versions/{version}"
+                             :summary "Writes field values into a draft of the requester, the same version (no new one); the fields not given keep their value (GraphQL updateDraft)."
+                             :tags ["editorial"]
+                             :params [{:name "objectId"
+                                       :key :object-id
+                                       :in :path
+                                       :required true
+                                       :type :integer
+                                       :description ""}
+                                      {:name "version"
+                                       :key :version
+                                       :in :path
+                                       :required true
+                                       :type :integer
+                                       :description ""}
+                                      {:name "If-Match"
+                                       :key :if-match
+                                       :in :header
+                                       :required false
+                                       :type :string
+                                       :description "The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked."}]
+                             :body {:type {:kind :object
+                                           :properties {"fields" {:key :fields
+                                                                  :type [:array
+                                                                         [:ref "EditorialField"]]
+                                                                  :required true}
+                                                        "language" {:key :language
+                                                                    :type :string
+                                                                    :required false}}}
+                                    :required true
+                                    :description ""}
+                             :success [200]
+                             :response [:ref "EditorialVersion"]}
    :editorial-version {:operation-id "editorialVersion"
                        :method :get
                        :path "/editorial/objects/{objectId}/versions/{version}"
@@ -1792,8 +1836,19 @@
                                         :in :path
                                         :required true
                                         :type :integer
-                                        :description ""}]
-                              :body nil
+                                        :description ""}
+                                       {:name "If-Match"
+                                        :key :if-match
+                                        :in :header
+                                        :required false
+                                        :type :string
+                                        :description "The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked."}]
+                              :body {:type {:kind :object
+                                            :properties {"expectedVersion" {:key :expected-version
+                                                                            :type :integer
+                                                                            :required false}}}
+                                     :required false
+                                     :description ""}
                               :success [200]
                               :response [:ref "EditorialScheduleResult"]}
    :editorial-schedule-set {:operation-id "editorialScheduleSet"

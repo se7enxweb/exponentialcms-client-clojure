@@ -275,6 +275,7 @@
     object-id (integer)
 
   Options:
+    :if-match (string) The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked.
     :body (object, the JSON request body)"
   ([client object-id]
    (editorial-drafts-create client object-id {}))
@@ -432,6 +433,23 @@
   ([client object-id opts]
    (core/invoke client :editorial-versions (merge opts {:object-id object-id}))))
 
+(defn editorial-drafts-update
+  "Writes field values into a draft of the requester, the same version (no new one); the fields not given keep their value (GraphQL updateDraft).
+
+  PATCH /editorial/objects/{objectId}/versions/{version} (editorialDraftsUpdate); answers EditorialVersion.
+
+  Required:
+    object-id (integer)
+    version (integer)
+    body (object, the JSON request body)
+
+  Options:
+    :if-match (string) The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked."
+  ([client object-id version body]
+   (editorial-drafts-update client object-id version body {}))
+  ([client object-id version body opts]
+   (core/invoke client :editorial-drafts-update (merge opts {:object-id object-id :version version :body body}))))
+
 (defn editorial-version
   "One version of an object.
 
@@ -501,7 +519,11 @@
 
   Required:
     object-id (integer)
-    version (integer)"
+    version (integer)
+
+  Options:
+    :if-match (string) The ETag of what the change is about, as the client read it: 412 conflict when it changed since. Without it the change is not checked.
+    :body (object, the JSON request body)"
   ([client object-id version]
    (editorial-drafts-publish client object-id version {}))
   ([client object-id version opts]
